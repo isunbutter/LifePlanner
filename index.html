@@ -252,6 +252,16 @@ input[type=email],input[type=password],input:not([type]){border:1.5px solid var(
 .card h2{flex-wrap:wrap}
 select{max-width:100%}
 .card:has(table.tm),.card:has(.lt){overflow-x:auto}
+.sec-h{font-family:var(--display);font-size:17px;margin:16px 2px 8px;display:flex;gap:8px;align-items:baseline}
+.ms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ms-grid label{display:flex;flex-direction:column;gap:3px;font-weight:700}
+.ms-grid input{width:100%}
+.ms-t td,.ms-t th{text-align:center;padding:4px 6px;white-space:nowrap}
+.ph-cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.ph-col select{width:100%}
+.ph-cell{position:relative;border-radius:14px;overflow:hidden;background:var(--soft);aspect-ratio:3/4;display:grid;place-items:center}
+.ph-cell img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-x{position:absolute;top:6px;right:6px;background:var(--card);border-radius:50%}
 </style>
 </head>
 <body>
@@ -545,31 +555,7 @@ function blocksFor(d){
   if(b.every(x=>x.min!=null))b.sort((a,c)=>a.min-c.min);
   return b;
 }
-const MENU={
-  breakfast:[{k:"A",n:"Green smoothie",d:"2 cups spinach, 1/2 cup frozen mango, 1/2 cup frozen raspberries, 1 scoop protein powder, 1 to 2 tbsp chia, almond milk",cal:310,p:28,c:35,f:8,fb:14}],
-  lunch:[
-    {k:"A",n:"Chicken taco bowl",d:"6 oz chicken, romaine, 1/4 cup black beans, salsa, Greek yogurt, cotija",cal:410,p:64,c:18,f:9,fb:5},
-    {k:"B",n:"Chicken edamame bowl",d:"6 oz chicken, 1/2 cup edamame, romaine, salsa, Greek yogurt, a chopped hard-boiled egg",cal:490,p:72,c:15,f:15,fb:6},
-    {k:"C",n:"Pork taco bowl",d:"6 oz pork tenderloin, 1/2 cup edamame, romaine, pickled onions, salsa, lime",cal:400,p:59,c:18,f:10,fb:6},
-    {k:"D",n:"Beef taco lettuce bowl",d:"Half of 1 lb 93/7 beef with onion + Siete seasoning, 3 oz shredded lettuce, 1 oz sharp cheddar",cal:520,p:54,c:11,f:25,fb:2}],
-  dinner:[
-    {k:"A",n:"Salsa verde chicken",d:"Shredded salsa verde chicken, 1/4 cup black beans, a sweet potato with skin, Greek yogurt",cal:540,p:65,c:50,f:7,fb:9},
-    {k:"B",n:"Pork carnitas",d:"Shredded chipotle pork tenderloin, 1/4 cup pinto beans, a baked potato, Greek yogurt",cal:560,p:60,c:50,f:8,fb:7},
-    {k:"C",n:"Garlic chicken + white beans",d:"Garlic chicken in broth, 1/4 cup white beans, roasted baby potatoes, wilted spinach",cal:520,p:63,c:40,f:7,fb:6},
-    {k:"D",n:"Cuban-style pork",d:"Pork tenderloin with lime and garlic, 1/4 cup black beans, white rice (1 cup on leg day)",cal:560,p:56,c:60,f:7,fb:4}],
-  snack1:[
-    {k:"A",n:"Chobani",d:"One Chobani cup",cal:220,p:30,c:16,f:4,fb:0},
-    {k:"B",n:"2 hard-boiled eggs + an apple",d:"Grab and go",cal:230,p:13,c:25,f:10,fb:4},
-    {k:"C",n:"Chobani + banana",d:"Leg-day fuel",cal:325,p:31,c:43,f:4,fb:3},
-    {k:"D",n:"Chocolate protein shake",d:"For craving days",cal:160,p:25,c:8,f:3,fb:2}],
-  snack2:[
-    {k:"A",n:"Apple + string cheese",d:"Sweet and salty",cal:175,p:7,c:26,f:6,fb:4},
-    {k:"B",n:"String cheese",d:"Small and easy",cal:80,p:7,c:1,f:6,fb:0},
-    {k:"C",n:"Apple",d:"Fiber and crunch",cal:95,p:0,c:25,f:0,fb:4},
-    {k:"D",n:"Chobani",d:"Protein top-up",cal:220,p:30,c:16,f:4,fb:0},
-    {k:"E",n:"2 hard-boiled eggs + an apple",d:"Protein top-up",cal:230,p:13,c:25,f:10,fb:4},
-    {k:"F",n:"Chocolate protein shake",d:"For craving days",cal:160,p:25,c:8,f:3,fb:2}]
-};
+const MENU={breakfast:[],lunch:[],dinner:[],snack1:[],snack2:[]};
 const WEEK_PICKS=[
   {lunch:"A",dinner:"A",snack1:"A",snack2:"A"},{lunch:"B",dinner:"B",snack1:"B",snack2:"B"},{lunch:"C",dinner:"C",snack1:"A",snack2:"A"},
   {lunch:"A",dinner:"D",snack1:"C",snack2:"E"},{lunch:"B",dinner:"A",snack1:"A",snack2:"C"},{lunch:"C",dinner:"B",snack1:"B",snack2:"D"},{lunch:"A",dinner:"C",snack1:"A",snack2:"A"}];
@@ -577,8 +563,8 @@ const FIBER_GOAL=30;
 const SUNDAY_PREP=["Slow-cook the chicken in salsa verde","Slow-cook the pork in chipotle salsa","Hard-boil the eggs","Pickle the onions","Bag 7 smoothie packs","Wash and chop romaine","Portion the meat into containers"];
 const DEEP={"2026-11-29":"Both bedrooms (home reset)"};
 const BEDTIME_STRETCH="Child's pose 2 min, figure-4 glute stretch 1 min each side, lying spinal twist 1 min each side, legs up the wall 3 min.";
-function plannedPicks(d){return Object.assign({breakfast:"A"},WEEK_PICKS[dowIdx(d)])}
-function mealOf(slot,k){const list=MENU[slot]||MENU.snack1;return list.find(o=>o.k===k)||list[0]}
+function plannedPicks(d){return {}}
+function mealOf(slot,k){return {k:"",n:"",cal:0,p:0,c:0,f:0,fb:0}}
 const macroLine=m=>`${m.cal} cal · ${m.p} g protein`;
 function periodsSorted(){return (S.logs.periods||[]).slice().sort()}
 function cycleInfo(d){
@@ -594,8 +580,8 @@ function rawBlocks(d){
   const w=dowIdx(d),wkend=w>=5,g=GYM_WEEK[w],gymAt=(w===0||w===2)?"17:00":"16:00",leg=legDay(d),period=!RAW&&inPeriodWindow(d),P=plannedPicks(d),M=Object.assign({},P,(d===S.date&&S.day.meals)||{});
   const mop=RAW||((daysBetween("2026-11-16",d)%3)+3)%3===0;
   const B=[];const add=o=>B.push(o);
-  const amGroups=[pgroup("Skin",PR("Skin","am",w),ROUTINE_AM.skin),wrapg("Body",PR("Body","am",w),["Shower + body wash"],["Deodorant"],ROUTINE_AM.body)];
-  const pmGroups=prods().some(p=>inSlot(p,"pm",w))?[pgroup("Skin, in this order",ordp(prods().filter(p=>inSlot(p,"pm",w))),[]),["Wind-down",["Medicube device","Slow breathing, 5 min"]]]:[["",["Double cleanse","Serum + moisturizer","Slow breathing, 5 min"]]];
+  const amGroups=[["",["Shower","Face skincare","SPF","Body care"]]];
+  const pmGroups=[["",["Night skincare","Slow breathing, 5 min"]]];
   if(isVac(d)){
     add({id:"vac",time:"6:00",t:"Vacation",d:"Gym, zones and errands are paused. Enjoy it.",w:"Rest is part of the plan.",c:"chill",ask:{type:"tap"}});
     add({id:"walk-am",time:"7:00",t:"Morning walk",d:"Wherever you are. Any length counts.",w:"Keeps your steps up while you're away.",c:"body",ess:true,ask:{type:"walk"}});
@@ -610,53 +596,42 @@ function rawBlocks(d){
   const short=d===S.date&&S.day.short;
   add({id:"walk-am",time:"6:20",t:short?"Short walk today, 1 hour":"Vinoy walk, 2 hours",d:short?"Walking pad or an easy loop. It still counts.":"20-minute drive. Electrolytes, loaded tea and your audiobook. Goal: about 11k steps.",w:"About 680 of the calories you burn today. Rain or heat? Walking pad, treadmill or an indoor video.",c:"body",ess:true,ask:{type:"walk"}});
   add({id:"stretch",time:"8:40",t:"Stretch at the park, 30 min",d:STRETCH.map(x=>x[0]).slice(0,5).join(", ")+", and the rest of your routine in the Gym tab.",w:"Your muscles are warm now, which is when stretching works best.",c:"body",ask:{type:"done",opts:["All 30 minutes","Some of it","Skipped"]}});
-  add({id:"vit",time:"9:30",t:"Smoothie + vitamins",d:"Green smoothie with your multivitamin, vitamin D, creatine and fish oil. "+macroLine(MENU.breakfast[0])+", 14 g fiber.",w:"Half your daily fiber in one drink. Vitamins with food avoids nausea on the shot.",c:"meal",ess:true,groups:[["",["Smoothie","Multivitamin","Vitamin D","Creatine","Fish oil"]]],ask:{type:"steps",all:true}});
+  add({id:"m-breakfast",time:"9:30",t:"Breakfast",d:"Log what you had: calories, protein, carbs, fat, fiber.",w:"Eat something before your vitamins and the shot. It keeps nausea away.",c:"meal",meal:"breakfast",ess:true,ask:{type:"meal",slot:"breakfast"}});
+  add({id:"vit",time:"9:31",t:"Vitamins",d:"Multivitamin, vitamin D, creatine and fish oil, with food.",w:"With food so they don't upset your stomach.",c:"care",ess:true,groups:[["",["Multivitamin","Vitamin D","Creatine","Fish oil"]]],ask:{type:"steps",all:true}});
   if(w===SHOT.dow&&onShot(d)){const gl=(S.logs.glp1||[]).find(x=>x.date===d);add({id:"shot",time:"9:35",t:"Tirzepatide shot, "+SHOT.dose,d:gl?"Logged: "+gl.site:"Use "+nextSite()+" today.",w:"Same day every week keeps your levels steady.",c:"care",ess:true,ask:{type:"shot"}})}
-  add({id:"routine-am",time:"9:40",t:"Shower + skincare",d:"Your products in order, plus body care.",w:"Each tap counts toward refills, so you never run out.",c:"care",ess:true,groups:amGroups,ask:{type:"steps",all:true}});
-  if([0,2,4].includes(w))add({id:"hair",time:"9:45",t:"Hair wash day",d:"Shampoo, condition, then your treatments.",w:"Monday, Wednesday and Friday.",c:"care",groups:[wrapg("",ordp(prods().filter(p=>inSlot(p,"hair",null))),["Shampoo","Condition or mask"],["Style"],HAIR_WASH)],ask:{type:"steps",all:true}});
-  const L=mealOf("lunch",M.lunch);
-  add({id:"m-lunch",time:"10:15",t:"Lunch: "+L.n,d:"Make it now, eat while you work. "+macroLine(L)+".",w:"Your biggest protein hit of the day.",c:"meal",meal:"lunch",ess:true,ask:{type:"meal",slot:"lunch"}});
+  add({id:"routine-am",time:"9:40",t:"Shower + skincare",d:"Shower, face skincare, SPF, body care.",w:"Your skin is part of the glow-up.",c:"care",ess:true,groups:amGroups,ask:{type:"steps",all:true}});
+  if([0,2,4].includes(w))add({id:"hair",time:"9:45",t:"Hair wash day",d:"Shampoo, condition, then your treatments.",w:"Monday, Wednesday and Friday.",c:"care",groups:[["",["Shampoo","Condition or mask","Treatment","Style"]]],ask:{type:"steps",all:true}});
+  add({id:"m-lunch",time:"10:15",t:"Lunch",d:"Make it, eat it, log it: calories, protein, carbs, fat, fiber.",w:"Aim for a big protein hit, around 50 to 60 g.",c:"meal",meal:"lunch",ess:true,ask:{type:"meal",slot:"lunch"}});
   add({id:"basics",time:"10:45",t:"Morning basics",d:mop?"Mop day today (every 3 days).":"About 15 minutes.",w:"A clean reset before work time.",c:"home",ess:true,groups:[["",["Vacuum","Wipe counters","Laundry"].concat(mop?["Mop"]:[])]],ask:{type:"steps",all:true}});
   if(DEEP[d])add({id:"deep",time:"11:00",t:"Deep clean: "+DEEP[d],d:"The full checklist is in your Google Sheet, Deep Clean Checklist.",w:"Keep the cats out of rooms while bug spray dries.",c:"home",ask:{type:"done",opts:["Finished it","Got halfway","Moving it to another day"]}});
   const plan=((S.logs.plans||{})[d]||[]).filter(Boolean);
-  if(!wkend)add({id:"focus",time:"11:00",t:"Work time, 11 to 4",d:plan.length?"You planned: "+plan.join(" · "):"House projects, the business, productive stuff. Free-form.",w:"Whatever moves your life forward. Cats eat at 2.",c:"focus",ask:{type:"focus"}});
+  if(!wkend)add({id:"focus",time:"11:00",t:"Work time",d:plan.length?"You planned: "+plan.join(" · "):"House projects, the business, productive stuff. Free-form.",w:"Whatever moves your life forward.",c:"focus",ask:{type:"focus"}});
   else add({id:"free",time:"11:00",t:"Free time",d:plan.length?"You planned: "+plan.join(" · "):"Plans with people, rest, fun."+(w===6?" Sunday prep fits in here too.":""),w:"Book things with friends and family here.",c:"chill",ask:{type:"done",opts:["Saw people","Rested","Did a project"]}});
-  if(w===6)add({id:"mealprep",time:"12:00",t:"Sunday prep (anytime)",d:"About 1 hour hands-on. Recipes are in your Google Sheet, Lyann's Meals.",w:"This one hour makes every lunch and dinner this week easy.",c:"home",groups:[["",SUNDAY_PREP]],ask:{type:"steps",all:true}});
+  if(w===6)add({id:"mealprep",time:"12:00",t:"Sunday prep (anytime)",d:"Groceries and food prep for the week, your way.",w:"An hour now makes every meal this week easy.",c:"home",ask:{type:"tap"}});
   add({id:"cats-2",time:"14:00",t:"Feed the cats",d:"Afternoon meal.",w:"",c:"home",ess:true,ask:{type:"tap"}});
-  const S1=mealOf("snack1",M.snack1);
   if(!wkend){
-    add({id:"m-snack1",time:gymAt==="16:00"?"15:15":"16:15",t:"Pre-gym snack: "+S1.n,d:macroLine(S1)+".",w:leg?"Leg day: have the banana too.":"Fuel so you can lift heavier.",c:"meal",meal:"snack1",ess:true,ask:{type:"meal",slot:"snack1"}});
+    add({id:"m-snack1",time:gymAt==="16:00"?"15:15":"16:15",t:"Pre-gym snack",d:"Log it if you have one.",w:leg?"Leg day: a little extra carbs helps.":"Fuel so you can lift heavier.",c:"meal",meal:"snack1",ask:{type:"meal",slot:"snack1"}});
     const top=LIFTS[g.t]&&LIFTS[g.t][0],ll=top&&lastLift(top[0],d);
     add({id:"gym",time:gymAt,t:"Gym: "+g.t,d:(LIFTS[g.t]||[]).slice(0,4).map(x=>x[0]).join(", ")+(ll?`. Last ${top[0].toLowerCase()}: ${ll.w?ll.w+" lb x ":""}${ll.reps}.`:"."),w:(leg?"Leg day: you get 2,000 calories today. ":"")+(period?"Cycle week: the 30-minute version is fine.":"30 to 60 minutes. First 4 moves on short days."),c:"body",gym:g,ess:true,ask:{type:"gym"}});
     if([1,3,4].includes(w))add({id:"errands",time:"17:00",t:"Errands",d:"Refills, groceries, cat supplies. You're already out.",w:"Three errand days keeps the weekend free.",c:"focus",ask:{type:"errands"}});
-  } else add({id:"m-snack1",time:"15:00",t:"Afternoon snack: "+S1.n,d:macroLine(S1)+".",w:"Protein keeps cravings quiet.",c:"meal",meal:"snack1",ask:{type:"meal",slot:"snack1"}});
+  } else add({id:"m-snack1",time:"15:00",t:"Afternoon snack",d:"Log it if you have one.",w:"Protein keeps cravings quiet.",c:"meal",meal:"snack1",ask:{type:"meal",slot:"snack1"}});
   if(w===6)add({id:"review",time:"16:00",t:"Sunday check-in, 10 min",d:"Your week in numbers, wins, what to change, grocery spend.",w:"Ten minutes that set up the whole week.",c:"focus",ask:{type:"review"}});
-  const D=mealOf("dinner",M.dinner);
-  add({id:"m-dinner",time:wkend?"18:00":"18:15",t:"Dinner: "+D.n,d:"Double portions for Jack. "+macroLine(D)+" for you.",w:"Protein and fiber, so you're full until bed.",c:"meal",meal:"dinner",ess:true,ask:{type:"meal",slot:"dinner"}});
+  add({id:"m-dinner",time:wkend?"18:00":"18:15",t:"Dinner",d:"Cook double for Jack, then log your portion.",w:"Protein and fiber, so you're full until bed.",c:"meal",meal:"dinner",ess:true,ask:{type:"meal",slot:"dinner"}});
   add({id:"supp-pm",time:"19:15",t:"Magnesium",d:"With dinner or at bedtime.",w:"Helps sleep, cramps and digestion.",c:"care",ask:{type:"tap"}});
-  add({id:"night",time:"19:45",t:"Clean up + afternoon basics",d:"Dishes, vacuum, counters, fold laundry. Cats eat at 8.",w:"Wake up to a clean house.",c:"home",ess:true,groups:[["",["Dishes","Vacuum","Wipe counters","Fold laundry","Feed the cats"]]],ask:{type:"steps",all:true}});
-  const S2=mealOf("snack2",M.snack2);
-  add({id:"m-snack2",time:"20:30",t:"Night snack: "+S2.n,d:macroLine(S2)+".",w:period?"Craving week: the chocolate protein shake counts.":"Optional if you've hit 180 g protein.",c:"meal",meal:"snack2",ask:{type:"meal",slot:"snack2"}});
+  add({id:"night",time:"19:45",t:"Clean up + afternoon basics",d:"Dishes, vacuum, counters, fold laundry, feed the cats.",w:"Wake up to a clean house.",c:"home",ess:true,groups:[["",["Dishes","Vacuum","Wipe counters","Fold laundry","Feed the cats"]]],ask:{type:"steps",all:true}});
+  add({id:"m-snack2",time:"20:30",t:"Night snack",d:"Log it if you have one.",w:period?"Craving week: a chocolate protein shake is a great pick.":"Only if you still need protein.",c:"meal",meal:"snack2",ask:{type:"meal",slot:"snack2"}});
   add({id:"plan",time:"21:00",t:"Plan tomorrow + journal",d:"Write your day, tap Fill in my day, then pick tomorrow's top 3.",w:"Tomorrow-you wakes up knowing exactly what to do.",c:"focus",ess:true,ask:{type:"journal"}});
-  add({id:"routine-pm",time:"21:05",t:"Night skincare + breathing",d:"Your night products in order, then 5 minutes of slow breathing (in for 4, out for 6).",w:"Signals your body it's time to sleep.",c:"care",ess:true,groups:pmGroups,ask:{type:"steps",all:true}});
+  add({id:"routine-pm",time:"21:05",t:"Night skincare + breathing",d:"Night skincare, then 5 minutes of slow breathing (in for 4, out for 6).",w:"Signals your body it's time to sleep.",c:"care",ess:true,groups:pmGroups,ask:{type:"steps",all:true}});
   add({id:"stretch-pm",time:"21:20",t:"Bedtime stretch, 10 min",d:BEDTIME_STRETCH,w:"Calms you down for sleep.",c:"body",ask:{type:"tap"}});
-  add({id:"lights",time:"21:30",t:"In bed by 9:30",d:"Phone on the charger, asleep by 10.",w:"Sleep is when the fat loss and muscle repair happen.",c:"care",ess:true,ask:{type:"tap"}});
+  add({id:"lights",time:"21:30",t:"Bedtime",d:"Phone on the charger, lights out.",w:"Sleep is when the fat loss and muscle repair happen.",c:"care",ess:true,ask:{type:"tap"}});
   return low()?B.filter(x=>x.ess):B;
 }
 function dayFood(x){
-  const C=(x&&x.checks)||{},Mx=Object.assign({},plannedPicks((x&&x.date)||S.date),(x&&x.meals)||{}),o={cal:0,p:0,c:0,f:0,fb:0};
-  const addm=m=>{if(m)["cal","p","c","f","fb"].forEach(k=>o[k]+=m[k]||0)};
-  if(C["vit:"+slug("-Smoothie")])addm(MENU.breakfast[0]);
-  [["lunch","m-lunch"],["dinner","m-dinner"],["snack1","m-snack1"],["snack2","m-snack2"]].forEach(([s,id])=>{if(C[id]&&Mx[s]!=="none")addm(mealOf(s,Mx[s]))});
-  if(x&&x.tea)o.cal+=50;
-  ((x&&x.extra)||[]).forEach(e=>{o.cal+=+e.cal||0;o.p+=+e.p||0});
+  const o={cal:0,p:0,c:0,f:0,fb:0};
+  ((x&&x.extra)||[]).forEach(e=>{["cal","p","c","f","fb"].forEach(k=>o[k]+=+e[k]||0)});
   return o;
 }
-function macros(){
-  const P=plannedPicks(S.date),plan={cal:50,p:0,c:0,f:0,fb:0};
-  [["breakfast","A"],["lunch",P.lunch],["dinner",P.dinner],["snack1",P.snack1],["snack2",P.snack2]].forEach(([s,k])=>{const m=mealOf(s,k);["cal","p","c","f","fb"].forEach(q=>plan[q]+=m[q]||0)});
-  return {plan,ate:dayFood(S.day)};
-}
+function macros(){return {plan:{cal:TARGET.cal,p:TARGET.p,c:TARGET.c,f:TARGET.f,fb:FIBER_GOAL},ate:dayFood(S.day)}}
 function subKeys(bk){const out=[];(bk.groups||[]).forEach(([g,items])=>items.forEach(it=>out.push(bk.id+":"+slug(g+"-"+it))));return out}
 function isDone(bk){
   const C=S.day.checks||{};
@@ -688,7 +663,7 @@ const ICONS={
   timing:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
 };
 function renderTabs(){
-  $("#tabs").innerHTML=["today","month","body","gym","health","home","trip","timing"].map(v=>`<a href="#${v}" class="${S.view===v?"on":""}" aria-current="${S.view===v?"page":"false"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[v]}</svg>${v[0].toUpperCase()+v.slice(1)}</a>`).join("");
+  $("#tabs").innerHTML=["today","month","body","gym","health","home","trip"].map(v=>`<a href="#${v}" class="${S.view===v?"on":""}" aria-current="${S.view===v?"page":"false"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[v]}</svg>${v[0].toUpperCase()+v.slice(1)}</a>`).join("");
   const tl=$("#tg-low"),tv=$("#tg-vac");
   tl.classList.toggle("on",low());tl.setAttribute("aria-pressed",low());
   tv.classList.toggle("on",!!vac().manual);tv.setAttribute("aria-pressed",!!vac().manual);
@@ -821,12 +796,6 @@ function fillFromJournal(){
     if(has(/planned (the|my) week/))doBlock("plan",cl);
     if(has(/project hour/))doBlock("project",cl);
     if(has(/lights out|in bed|went to bed|went to sleep|asleep/))doBlock("lights",cl);
-    if(has(/smoothie/)&&!has(/\bcats?\b/))doSub("vit","Smoothie");
-    if(has(/lunch|bowl/)&&!has(/\bcats?\b/)){setMeal("lunch",has(/beef|ground/)?"D":has(/edamame/)?"B":has(/pork/)?"C":has(/chicken|taco/)?"A":null);doBlock("m-lunch",cl)}
-    if(has(/dinner|carnitas|salsa verde|cuban|white bean/)&&!has(/\bcats?\b|magnesium/)){setMeal("dinner",has(/salsa verde|verde/)?"A":has(/carnitas|chipotle/)?"B":has(/garlic|white bean/)?"C":has(/cuban/)?"D":null);doBlock("m-dinner",cl)}
-    const slotFor=()=>["snack1","snack2"].find(x=>!snackUsed.includes(x)&&by["m-"+x]);
-    const snackK=(sl)=>{const L=MENU[sl];const f=r=>(L.find(o=>r.test(o.n.toLowerCase()))||{}).k;return has(/shake/)?f(/shake/):has(/egg/)?f(/egg/):has(/banana/)?(f(/banana/)||f(/chobani/)):has(/chobani|yogurt/)?f(/^chobani$/)||f(/chobani/):has(/apple/)&&has(/cheese/)?f(/apple \+ string/)||f(/apple/):has(/string cheese/)?f(/^string cheese/)||f(/cheese/):has(/apple/)?f(/^apple$/)||f(/apple/):null};
-    if(has(/chobani|yogurt|string cheese|\bapple|shake|egg|\bsnacks?\b/)&&!has(/smoothie|bowl|lunch|dinner/)){const sl=slotFor();if(sl){snackUsed.push(sl);setMeal(sl,snackK(sl));doBlock("m-"+sl,cl)}}
     if(has(/\bshot\b|injection|tirzep|zepbound|mounjaro/)&&!negNow){doBlock("shot",cl)&&logShot(true)}
     if(has(/\bweed\b|smoked|smoke|joint|blunt|\bpen\b|edible|\bhigh\b/)&&d0>=quitDate()){S.day.weed=!negNow;S.logs.slips=(S.logs.slips||[]).filter(x=>x.date!==S.date);if(!negNow)S.logs.slips.push({id:uid(),date:S.date});save(pathOf.logs);add(extra,negNow?"Weed-free":"Smoked today")}
     if(has(/nause|queasy/))S.day.se=uniqA((S.day.se||[]).concat("Nausea"));
@@ -945,7 +914,9 @@ function maint(){if(!S.home.maintV){S.home.maint=(S.home.maint||[]).concat(MAINT
 const maintDue=m=>m.last?addDays(m.last,+m.every):todayStr();
 function maintCard(title){
   const L=maint().slice().sort((a,b)=>maintDue(a)<maintDue(b)?-1:1),t=todayStr();
-  return `<div class="card"><h2>${title||"Maintenance list"}</h2><ul class="list">${L.map(m=>{const due=maintDue(m),over=!!m.last&&due<=t;return `<li><span class="grow"><b>${esc(m.n)}</b> <span class="tiny muted">every ${m.every} days${m.last?" · last "+short(m.last):""}</span></span><span class="tiny" style="font-weight:700;color:${over?"var(--warn)":"var(--ink-2)"}">${!m.last?"Tap Done next time":over?"Due now":"Due "+short(due)}</span><button class="btn sm" data-act="x-maint" data-k="${m.id}">Done</button><button class="x" data-act="x-maintdel" data-k="${m.id}" aria-label="Delete ${esc(m.n)}">×</button></li>`}).join("")}</ul>
+  return `<div class="card"><h2>${title||"Maintenance list"} <span class="tiny muted">tap a name to edit</span></h2><ul class="list">${L.map(m=>{const due=maintDue(m),over=!!m.last&&due<=t;
+    if(S.maintEd===m.id)return `<li style="flex-wrap:wrap;gap:6px"><input type="text" id="me-n" value="${esc(m.n)}" style="flex:1 1 100%" aria-label="Name"><label class="tiny">Every <input type="number" id="me-e" value="${m.every}" style="width:70px" aria-label="Every how many days"> days</label><label class="tiny">Last done <input type="date" id="me-l" value="${m.last||""}" aria-label="Last done"></label><button class="btn sm primary" data-act="x-maintsave" data-k="${m.id}">Save</button><button class="linkbtn" data-act="x-maintcancel">Cancel</button><button class="x" data-act="x-maintdel" data-k="${m.id}" aria-label="Delete ${esc(m.n)}">×</button></li>`;
+    return `<li><button class="linkbtn grow" style="text-align:left;text-decoration:none;color:inherit;padding:0" data-act="x-maintedit" data-k="${m.id}"><b>${esc(m.n)}</b> <span class="tiny muted">every ${m.every} days${m.last?" · last "+short(m.last):""}</span></button><span class="tiny" style="font-weight:700;color:${over?"var(--warn)":"var(--ink-2)"}">${!m.last?"Not started":over?"Due now":"Due "+short(due)}</span><button class="btn sm" data-act="x-maint" data-k="${m.id}">Done</button></li>`}).join("")}</ul>
   <div class="row" style="margin-top:8px"><input type="text" id="mt-n" placeholder="Replace air filter" style="flex:1" aria-label="New item"><input type="number" id="mt-e" placeholder="days" style="width:80px" aria-label="Every how many days"><button class="btn sm" data-act="x-maintadd">Add</button></div></div>`;
 }
 /* ---------- books ---------- */
@@ -974,15 +945,17 @@ function askConfig(b){
       fields:[{key:"st",ph:"Steps from your watch (optional)",num:true}],
       save(sel,v){const st=parseInt(v.st);if(v.st&&!(st>0))return "Steps should be a number.";setCheck("walk-am",true);stampEnd("walk-am",true);S.day.walk={p:(sel.p||[])[0],d:(sel.d||[])[0]};S.day.tea=(sel.x||[]).includes("Loaded tea");if(st>0)S.day.steps=st;addDayTo("walkDays",true);
         setAns("walk-am",[S.day.walk.p,S.day.walk.d].filter(Boolean).join(" · ")+(st>0?" · "+st.toLocaleString()+" steps":""))}};}
-  if(t==="meal"){const slot=b.ask.slot,list=MENU[slot],cur=M[slot];
-    return {q:`Protein so far: ${Math.round(dayFood(S.day).p)} of ${TARGET.p} g. What did you have?`,
-      groups:[{key:"m",opts:list.filter(o=>slot!=="snack1"&&slot!=="snack2"||o.k!=="D"&&o.k!=="F"||inPeriodWindow(S.date)||o.k===cur).map(o=>({v:o.k,l:o.n,sub:macroLine(o)})).concat((S.logs.myMeals||[]).map(x=>({v:"my:"+x.id,l:x.t,sub:`${x.cal} cal · ${x.p} g protein · saved`})),[{v:"other",l:"Something else",sub:"type it below"},{v:"skip",l:"Skipped"}]),def:[cur&&cur!=="none"?cur:list[0].k]}],
-      fields:[{key:"n",ph:"If something else: what was it? (saves it for next time)"},{key:"c",ph:"Calories",num:true,half:true},{key:"p",ph:"Protein (g)",num:true,half:true}],
-      save(sel,v){const k=(sel.m||[])[0];if(!k)return "Pick one.";S.day.extra=(S.day.extra||[]).filter(x=>x.slot!==slot);S.day.meals=Object.assign({},S.day.meals);
-        if(k==="skip"){setCheck(b.id,false);stampEnd(b.id,false);S.day.meals[slot]="none";setAns(b.id,"Skipped");return}
-        if(k.startsWith("my:")){const x=(S.logs.myMeals||[]).find(y=>"my:"+y.id===k);if(!x)return "Pick one.";S.day.meals[slot]="none";S.day.extra.push({id:uid(),slot,t:x.t,cal:x.cal,p:x.p});setCheck(b.id,true);stampEnd(b.id,true);setAns(b.id,`${x.t} · ${x.cal} cal · ${x.p} g protein`);return}
-        if(k==="other"){if(!v.n)return "Type what you had.";const c=parseFloat(v.c);if(!(c>=0))return "Add the calories (a guess is fine).";const pr=Math.round(parseFloat(v.p)||0),nm=v.n.trim();S.logs.myMeals=[{id:uid(),t:nm,cal:Math.round(c),p:pr}].concat((S.logs.myMeals||[]).filter(y=>y.t.toLowerCase()!==nm.toLowerCase())).slice(0,15);save(pathOf.logs);S.day.meals[slot]="none";S.day.extra.push({id:uid(),slot,t:v.n,cal:Math.round(c),p:Math.round(parseFloat(v.p)||0)});setCheck(b.id,true);stampEnd(b.id,true);setAns(b.id,`${v.n} · ${Math.round(c)} cal`+(v.p?` · ${Math.round(parseFloat(v.p))} g protein`:""));return}
-        S.day.meals[slot]=k;setCheck(b.id,true);stampEnd(b.id,true);const m=mealOf(slot,k);setAns(b.id,m.n+" · "+macroLine(m))}};}
+  if(t==="meal"){const slot=b.ask.slot,mine=(S.day.extra||[]).filter(x=>x.slot===slot),saved=S.logs.myMeals||[],A=dayFood(S.day);
+    return {q:`So far today: ${Math.round(A.p)} of ${TARGET.p} g protein, ${A.cal.toLocaleString()} of ${TARGET.cal.toLocaleString()} cal. What did you have?`,items:mine,
+      groups:saved.length?[{key:"m",label:"Your saved meals (tap to fill in)",opts:saved.map(x=>({v:"my:"+x.id,l:x.t,sub:`${x.cal} cal · ${x.p}P ${x.c||0}C ${x.f||0}F`})),def:[]}]:[],
+      fields:[{key:"n",ph:"What was it? (Beef taco lettuce bowl)"},{key:"cal",ph:"Calories",num:true,half:true},{key:"p",ph:"Protein g",num:true,half:true},{key:"c",ph:"Carbs g",num:true,half:true},{key:"f",ph:"Fat g",num:true,half:true},{key:"fb",ph:"Fiber g",num:true,half:true}],
+      save(sel,v){const pk=(sel.m||[])[0],sv=pk&&saved.find(x=>"my:"+x.id===pk);let it;
+        if(!v.n&&!v.cal&&sv)it={t:sv.t,cal:sv.cal,p:sv.p,c:sv.c||0,f:sv.f||0,fb:sv.fb||0};
+        else{if(!v.n)return "Type what you had.";const cal=parseFloat(v.cal);if(!(cal>=0))return "Add the calories.";
+          const n=k=>Math.round((parseFloat(v[k])||0)*10)/10;it={t:v.n,cal:Math.round(cal),p:n("p"),c:n("c"),f:n("f"),fb:n("fb")}}
+        S.day.extra=(S.day.extra||[]).concat(Object.assign({id:uid(),slot},it));
+        S.logs.myMeals=[Object.assign({id:uid()},it)].concat(saved.filter(y=>y.t.toLowerCase()!==it.t.toLowerCase())).slice(0,30);save(pathOf.logs);
+        if(b.id!=="__food"){setCheck(b.id,true);stampEnd(b.id,true);setAns(b.id,mealAns(slot))}}};}
   if(t==="gym"){return {q:`${b.gym.t} today. How did it go?`+(inPeriodWindow(S.date)?" Cycle week: the 30-minute version counts.":""),
       groups:[{key:"g",opts:["Did it all","First 4 moves","30-minute version","Swapped it","Skipped"].map(v=>({v,l:v})),def:["Did it all"]}],fields:[{key:"l",ph:"Best lift, like hip thrust 95 x 12 (optional)"}],
       save(sel,v){const o=(sel.g||[])[0];if(!o)return "Pick one.";const no=o==="Skipped";setCheck("gym",!no);stampEnd("gym",!no);addDayTo("gymDays",!no);
@@ -1000,24 +973,29 @@ function askConfig(b){
 }
 function askHTML(b){
   const cfg=askConfig(b);if(!cfg)return "";const A=S.ask||{};const sel=A.sel||{};
-  return `<div class="q" id="ask-${b.id}"><div class="q-q">${esc(cfg.q)}</div>${cfg.groups.map(g=>`${g.label?`<div class="tiny q-l">${esc(g.label)}</div>`:""}<div class="q-chips">${g.opts.map(o=>{const on=(sel[g.key]||[]).includes(o.v);return `<button class="achip ${on?"on":""}" data-act="x-chip" data-k="${esc(g.key+"|"+o.v)}" aria-pressed="${on}">${esc(o.l)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</button>`}).join("")}</div>`).join("")}
+  return `<div class="q" id="ask-${b.id}"><div class="q-q">${esc(cfg.q)}</div>${cfg.items&&cfg.items.length?`<ul class="list tiny" style="margin:0 0 8px">${cfg.items.map(x=>`<li><span class="grow"><b>${esc(x.t)}</b> ${x.cal} cal · ${x.p}P ${x.c||0}C ${x.f||0}F${x.fb?" · "+x.fb+" fiber":""}</span><button class="x" data-act="x-fooddel" data-k="${x.id}" aria-label="Remove ${esc(x.t)}">×</button></li>`).join("")}</ul>`:""}${cfg.groups.map(g=>`${g.label?`<div class="tiny q-l">${esc(g.label)}</div>`:""}<div class="q-chips">${g.opts.map(o=>{const on=(sel[g.key]||[]).includes(o.v);return `<button class="achip ${on?"on":""}" data-act="x-chip" data-k="${esc(g.key+"|"+o.v)}" aria-pressed="${on}">${esc(o.l)}${o.sub?`<small>${esc(o.sub)}</small>`:""}</button>`}).join("")}</div>`).join("")}
   ${cfg.fields.length?`<div class="q-fields">${cfg.fields.map(f=>`<input id="af-${f.key}" ${f.num?'inputmode="decimal"':""} placeholder="${esc(f.ph)}" aria-label="${esc(f.ph)}" class="${f.half?"half":""}">`).join("")}</div>`:""}
-  <p class="q-err" id="q-err" role="alert"></p><div class="row"><button class="btn primary" data-act="x-save" data-k="${b.id}">Save</button><button class="linkbtn" data-act="x-quick" data-k="${b.id}">Just mark done</button>${isDone(b)?`<button class="linkbtn" data-act="x-undo" data-k="${b.id}">Not done</button>`:""}</div></div>`;
+  <p class="q-err" id="q-err" role="alert"></p><div class="row"><button class="btn primary" data-act="x-save" data-k="${b.id}">${b.ask.type==="meal"?"Add it":"Save"}</button>${b.id==="__food"?"":`<button class="linkbtn" data-act="x-quick" data-k="${b.id}">${b.ask.type==="meal"?"Done, no more to add":"Just mark done"}</button>`}${isDone(b)?`<button class="linkbtn" data-act="x-undo" data-k="${b.id}">Not done</button>`:""}</div></div>`;
 }
-function openAsk(id){const b=blocksFor(S.date).find(x=>x.id===id);if(!b)return;const cfg=askConfig(b);const sel={};if(cfg)cfg.groups.forEach(g=>sel[g.key]=(g.def||[]).slice());S.ask={id,sel}}
+const FOOD_B={id:"__food",t:"Log food",ask:{type:"meal",slot:"other"}};
+function findB(id){return id==="__food"?FOOD_B:blocksFor(S.date).find(x=>x.id===id)}
+function mealAns(slot){const L=(S.day.extra||[]).filter(x=>x.slot===slot);if(!L.length)return null;const c=L.reduce((a,x)=>a+(+x.cal||0),0),p=L.reduce((a,x)=>a+(+x.p||0),0);return L.map(x=>x.t).join(" + ")+` · ${c} cal · ${Math.round(p)} g protein`}
+function openAsk(id){const b=findB(id);if(!b)return;const cfg=askConfig(b);const sel={};if(cfg)cfg.groups.forEach(g=>sel[g.key]=(g.def||[]).slice());S.ask={id,sel}}
 /* ---------- today ---------- */
 const nowMins=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
 function itemHTML(b,openHere){
   const C=S.day.checks||{},done=isDone(b),ans=ansOf(b.id),keys=b.groups?subKeys(b):[],n=keys.filter(k=>C[k]).length;
   const tapOnly=b.ask&&b.ask.type==="tap";
-  return `<button class="it c-${b.c} ${done?"done":""}" data-act="x-item" data-k="${b.id}" aria-expanded="${openHere}"><span class="ck" aria-hidden="true">${done?CHECK:""}</span><span class="it-m"><span class="it-h"><span class="it-t">${esc(b.t)}</span><span class="it-tm">${esc(b.time)}</span></span>${b.d?`<span class="it-d">${esc(b.d)}</span>`:""}${b.w?`<span class="it-w">${esc(b.w)}</span>`:""}${ans?`<span class="it-a">${esc(ans)}</span>`:keys.length&&n&&!done?`<span class="it-w">${n} of ${keys.length} done</span>`:""}${tapOnly&&!done?`<span class="it-w">Tap when done</span>`:""}</span></button>${openHere?askHTML(b):""}`;
+  return `<button class="it c-${b.c} ${done?"done":""}" data-act="x-item" data-k="${b.id}" aria-expanded="${openHere}"><span class="ck" aria-hidden="true">${done?CHECK:""}</span><span class="it-m"><span class="it-h"><span class="it-t">${esc(b.t)}</span></span>${b.d?`<span class="it-d">${esc(b.d)}</span>`:""}${b.w?`<span class="it-w">${esc(b.w)}</span>`:""}${ans?`<span class="it-a">${esc(ans)}</span>`:keys.length&&n&&!done?`<span class="it-w">${n} of ${keys.length} done</span>`:""}${tapOnly&&!done?`<span class="it-w">Tap when done</span>`:""}</span></button>${openHere?askHTML(b):""}`;
 }
 function totalsCard(){
   const A=dayFood(S.day),tc=TARGET.cal,w=S.day.water||0,st=S.day.steps||0;
   const bar=(v,g)=>`<div class="mbar"><i style="width:${Math.min(100,v/g*100)}%"></i></div>`;
   return `<div class="tot"><div class="tt"><span>Protein</span><b>${Math.round(A.p)} / ${TARGET.p} g</b>${bar(A.p,TARGET.p)}</div><div class="tt"><span>Calories</span><b>${A.cal.toLocaleString()} / ${tc.toLocaleString()}</b>${bar(A.cal,tc)}</div>
   <div class="tt"><span>Water</span><b>${w} / ${WATER_GOAL} oz</b>${bar(w,WATER_GOAL)}<div class="row" style="margin-top:6px;gap:6px"><button class="btn sm" data-act="x-water" data-k="-16" aria-label="Remove 16 ounces">−</button><button class="btn sm primary" data-act="x-water" data-k="16">+16 oz</button></div></div>
-  <div class="tt"><span>Steps</span><b>${st.toLocaleString()} / ${(STEP_GOAL/1000)}k</b>${bar(st,STEP_GOAL)}<input type="number" inputmode="numeric" data-in="steps" value="${st||""}" placeholder="Type steps" style="width:100%;margin-top:6px" aria-label="Steps today"></div></div>`;
+  <div class="tt"><span>Steps</span><b>${st.toLocaleString()} / ${(STEP_GOAL/1000)}k</b>${bar(st,STEP_GOAL)}<input type="number" inputmode="numeric" data-in="steps" value="${st||""}" placeholder="Type steps" style="width:100%;margin-top:6px" aria-label="Steps today"></div>
+  <div class="tt" style="grid-column:1/-1"><span>Active calories from your watch</span><div class="row" style="gap:8px;align-items:center"><input type="number" inputmode="numeric" data-in="active" value="${S.day.active||""}" placeholder="e.g. 850" style="width:120px" aria-label="Active calories from your watch"><span class="tiny muted">${S.day.active?`Burned about ${(restBurn()+(+S.day.active)).toLocaleString()} total. ${A.cal?`You're ${Math.abs(restBurn()+(+S.day.active)-A.cal).toLocaleString()} ${restBurn()+(+S.day.active)-A.cal>=0?"under":"over"} so far.`:""}`:"Type it in each night."}</span></div></div>
+  <div style="grid-column:1/-1"><button class="btn primary" data-act="x-item" data-k="__food" style="width:100%">+ Log food</button>${S.ask&&S.ask.id==="__food"?askHTML(FOOD_B):""}</div></div>`;
 }
 function wxCard(){
   const W=S.wx;if(!W)return `<div class="wx"><b>St. Pete</b><span class="tiny muted">Weather shows when you're online.</span></div>`;
@@ -1061,38 +1039,49 @@ function sundayCard(){
 function viewToday(){
   checkMiles();
   const d=S.date,t=todayStr(),blocks=blocksFor(d),nm=nowMins(),isT=d===t,evening=d<t||(isT&&nm>=20*60);
-  const nb=isT?(blocks.filter(b=>!isDone(b)&&b.min!=null&&b.min<=nm).pop()||blocks.find(b=>!isDone(b)&&b.min!=null&&b.min>nm)):null;
+  const part=m=>m==null?0:m<12*60?0:m<17*60?1:2,pNow=part(nm),undone=blocks.filter(b=>!isDone(b));
+  const nb=isT?(undone.find(b=>part(b.min)>=pNow)||undone[0]||null):null;
+  const md=(S.logs.meas||[]).map(x=>x.date).sort().pop(),measDue=!md||addDays(md,14)<=t;
   const A=S.ask&&S.ask.id,openNow=nb&&A===nb.id;
   const due=maint().filter(m=>m.last&&maintDue(m)<=t),H=S.logs.hits||{},Cl=S.logs.claimed||{},newHit=MILES.find(m=>H[m.id]&&!Cl[m.id]);
   const theme=d<PLAN_START?"Starts Nov 20":isVac(d)?"Vacation":DEEP[d]?"Deep clean: "+DEEP[d]:dowIdx(d)>=5?"Weekend":legDay(d)?"Leg day":"Gym: "+GYM_WEEK[dowIdx(d)].t;
   return `<div class="daybar"><button class="btn sm" data-act="day" data-k="-1" aria-label="Previous day">‹</button><span class="date">${nice(d)}</span><button class="btn sm" data-act="day" data-k="1" aria-label="Next day">›</button>${!isT?`<button class="btn sm ghost" data-act="today">Back to today</button>`:""}<span class="theme">${esc(theme)}</span>${inPeriodWindow(d)?'<span class="theme" style="background:var(--chill-bg);color:var(--chill-ink)">Cycle week</span>':""}</div>
-  ${isT&&nm>=21*60+15&&nm<23*60?`<div class="banner">Wrap up: plan tomorrow, journal, stretch. In bed by 9:30.</div>`:""}
+  ${isT&&nm>=21*60+15&&nm<23*60?`<div class="banner">Time to wind down: plan tomorrow, journal, stretch, then bed.</div>`:""}
   <div class="top2">${wxCard()}${totalsCard()}</div>
   ${newHit?`<div class="card hit"><h2>You hit ${esc(newHit.label)}!</h2><p style="margin:4px 0 10px">Your reward: <b>${esc(newHit.reward)}</b></p><button class="btn primary" data-act="x-claim" data-k="${newHit.id}">Claim it</button></div>`:""}
   ${S.open.push?pushCard():""}
-  ${nb?`<div class="card now"><div class="tiny" style="font-weight:700;letter-spacing:.02em">RIGHT NOW · ${esc(nb.time)}</div><h2 style="margin:4px 0">${esc(nb.t)}</h2>${nb.d?`<p style="margin:0 0 4px">${esc(nb.d)}</p>`:""}${nb.w?`<p class="tiny muted" style="margin:0 0 10px">${esc(nb.w)}</p>`:""}
+  ${nb?`<div class="card now"><div class="tiny" style="font-weight:700;letter-spacing:.02em">UP NEXT</div><h2 style="margin:4px 0">${esc(nb.t)}</h2>${nb.d?`<p style="margin:0 0 4px">${esc(nb.d)}</p>`:""}${nb.w?`<p class="tiny muted" style="margin:0 0 10px">${esc(nb.w)}</p>`:""}
     ${openNow?askHTML(nb):`<div class="row"><button class="btn primary big" data-act="x-item" data-k="${nb.id}">${nb.ask&&nb.ask.type==="tap"?"Done":"Log it"}</button>${nm<12*60&&!S.open.push?`<button class="linkbtn" data-act="x-push" data-k="open">Rough morning?</button>`:""}</div>`}</div>`:""}
   ${dowIdx(d)===6&&(!isT||nm>=15*60||S.open.review)?sundayCard():""}
-  ${due.length&&isT?`<div class="card"><h2>Due today</h2><div class="row">${due.map(m=>`<button class="chip" data-act="x-maint" data-k="${m.id}">${esc(m.n)} · mark done</button>`).join("")}</div></div>`:""}
+  ${(due.length||measDue)&&isT&&d>=PLAN_START?`<div class="card"><h2>Due today</h2><div class="row">${due.map(m=>`<button class="chip" data-act="x-maint" data-k="${m.id}">${esc(m.n)} · mark done</button>`).join("")}${measDue?`<a class="chip" href="#body" style="text-decoration:none;color:inherit">Measurements + progress photos</a>`:""}</div></div>`:""}
   ${d<PLAN_START?`<div class="card"><h2>Your plan starts Nov 20</h2><p style="margin:0">Vacation first, then your full schedule kicks in when you're back.</p></div>`:journalCard()}
-  <div class="list-it">${blocks.map(b=>itemHTML(b,A===b.id&&!openNow)).join("")}</div>`;
+  ${[["Morning",0],["Afternoon",1],["Evening",2]].map(([lab,pi])=>{const L=blocks.filter(b=>part(b.min)===pi);return L.length?`<h3 class="sec-h">${lab} <span class="tiny muted">${L.filter(isDone).length} of ${L.length}</span></h3><div class="list-it">${L.map(b=>itemHTML(b,A===b.id&&!openNow)).join("")}</div>`:""}).join("")}`;
 }
 function handleX(el,ev){
   const a=el.dataset.act,k=el.dataset.k||"",r=el.getBoundingClientRect(),cx0=r.left+r.width/2,cy0=r.top+r.height/2;
   switch(a){
-    case "x-item":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;
+    case "x-item":{const b=findB(k);if(!b)return;
       if(b.ask&&b.ask.type==="tap"){const on=!isDone(b);setCheck(k,on);stampEnd(k,on);touchDay();if(on)confetti(cx0,cy0);break}
       if(b.ask&&b.ask.type==="journal"){render();const j=$("#j-note");if(j){j.scrollIntoView({behavior:"smooth",block:"center"});j.focus()}return}
       if(b.ask&&b.ask.type==="review"){S.open.review=true;render();const j=$("#review");if(j)j.scrollIntoView({behavior:"smooth",block:"start"});return}
       if(S.ask&&S.ask.id===k){S.ask=null;break}openAsk(k);render();const p=$("#ask-"+k);if(p)p.scrollIntoView({behavior:"smooth",block:"nearest"});return}
-    case "x-chip":{if(!S.ask)return;const i=k.indexOf("|"),g=k.slice(0,i),v=k.slice(i+1),b=blocksFor(S.date).find(x=>x.id===S.ask.id),cfg=b&&askConfig(b),G=cfg&&cfg.groups.find(x=>x.key===g);if(!G)return;
+    case "x-chip":{if(!S.ask)return;const i=k.indexOf("|"),g=k.slice(0,i),v=k.slice(i+1),b=findB(S.ask.id),cfg=b&&askConfig(b),G=cfg&&cfg.groups.find(x=>x.key===g);if(!G)return;
       const cur=S.ask.sel[g]||[];S.ask.sel[g]=G.multi?(cur.includes(v)?cur.filter(x=>x!==v):cur.concat(v)):[v];
-      const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);if(e)vals[f.key]=e.value});render();Object.entries(vals).forEach(([fk,fv])=>{const e=$("#af-"+fk);if(e)e.value=fv});return}
-    case "x-save":{const b=blocksFor(S.date).find(x=>x.id===k),cfg=b&&askConfig(b);if(!cfg)return;const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);vals[f.key]=e?e.value.trim():""});
+      const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);if(e)vals[f.key]=e.value});if(g==="m"&&v.startsWith("my:")&&S.ask.sel.m.length){const x=(S.logs.myMeals||[]).find(y=>"my:"+y.id===v);if(x)Object.assign(vals,{n:x.t,cal:x.cal,p:x.p,c:x.c||0,f:x.f||0,fb:x.fb||0})}render();Object.entries(vals).forEach(([fk,fv])=>{const e=$("#af-"+fk);if(e)e.value=fv});return}
+    case "x-save":{const b=findB(k),cfg=b&&askConfig(b);if(!cfg)return;const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);vals[f.key]=e?e.value.trim():""});
       const err=cfg.save(S.ask?S.ask.sel:{},vals);if(err){const e=$("#q-err");if(e)e.textContent=err;return}
       const wasDone=isDone(b);S.ask=null;touchDay();if(isDone(b))confetti(cx0,cy0);break}
-    case "x-quick":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;markBlock(b,true);stampEnd(k,true);if(k==="walk-am")addDayTo("walkDays",true);if(k==="gym")addDayTo("gymDays",true);if(b.meal){S.day.meals=Object.assign({},S.day.meals);const P=plannedPicks(S.date);if(!S.day.meals[b.meal]||S.day.meals[b.meal]==="none")S.day.meals[b.meal]=P[b.meal]}setAns(k,"Done");S.ask=null;touchDay();confetti(cx0,cy0);break}
-    case "x-undo":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;markBlock(b,false);stampEnd(k,false);setAns(k,null);if(k==="walk-am")addDayTo("walkDays",false);if(k==="gym")addDayTo("gymDays",false);S.ask=null;touchDay();break}
+    case "x-quick":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;markBlock(b,true);stampEnd(k,true);if(k==="walk-am")addDayTo("walkDays",true);if(k==="gym")addDayTo("gymDays",true);setAns(k,b.meal?mealAns(b.meal)||"Done":"Done");S.ask=null;touchDay();confetti(cx0,cy0);break}
+    case "x-undo":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;if(b.meal)S.day.extra=(S.day.extra||[]).filter(x=>x.slot!==b.meal);markBlock(b,false);stampEnd(k,false);setAns(k,null);if(k==="walk-am")addDayTo("walkDays",false);if(k==="gym")addDayTo("gymDays",false);S.ask=null;touchDay();break}
+    case "x-fooddel":{const it=(S.day.extra||[]).find(x=>x.id===k);S.day.extra=(S.day.extra||[]).filter(x=>x.id!==k);if(it){const blk=blocksFor(S.date).find(x=>x.meal===it.slot);if(blk){const a=mealAns(it.slot);setAns(blk.id,a);if(!a){setCheck(blk.id,false);stampEnd(blk.id,false)}}}touchDay();break}
+    case "x-maintedit":{S.maintEd=k;break}
+    case "x-maintsave":{const m=maint().find(x=>x.id===k),n=$("#me-n").value.trim(),e=parseInt($("#me-e").value);if(!m)return;if(!n){$("#me-n").focus();return}if(!(e>0)){$("#me-e").focus();return}m.n=n;m.every=e;const l=$("#me-l").value;m.last=l||null;save(pathOf.home);S.maintEd=null;break}
+    case "x-maintcancel":{S.maintEd=null;break}
+    case "x-meas":{addMeas();break}
+    case "x-measdel":{S.logs.meas=(S.logs.meas||[]).filter(x=>x.id!==k);save(pathOf.logs);break}
+    case "x-pose":{S.photoPose=k;break}
+    case "x-photodel":{delPhoto(k);break}
+    case "x-cmp":{const [i,v]=k.split("|");S.cmp=Object.assign({},S.cmp,{[i]:v});loadPhotosFor(v);break}
     case "x-water":{S.day.water=Math.max(0,(S.day.water||0)+(+k));touchDay();break}
     case "x-push":{if(k==="open")S.open.push=true;else{S.open.push=false;if(k==="short"){S.day.short=true;touchDay()}}break}
     case "x-claim":{S.logs.claimed=Object.assign({},S.logs.claimed,{[k]:todayStr()});save(pathOf.logs);confetti(cx0,cy0);break}
@@ -1147,6 +1136,88 @@ function historyCard(){
 document.addEventListener("change",ev=>{const el=ev.target;if(el.id!=="hk-file"||!el.files[0])return;const m=$("#hk-msg");const r=new FileReader();
   r.onload=()=>{try{const H=JSON.parse(r.result);if(!H||!Array.isArray(H.weights)||!Array.isArray(H.months)||!H.peak)throw 0;S.logs.history=H;save(pathOf.logs);render()}catch(e){if(m)m.textContent="That doesn't look like health-history.json. Try that file again."}};
   r.onerror=()=>{if(m)m.textContent="Couldn't read that file. Try again."};r.readAsText(el.files[0])});
+/* ---------- burn: eaten vs burned ---------- */
+function restBurn(){const w=(S.logs.weights||[]).length?curW():PLAN.start;return Math.round(4.536*w+768)}
+function burnCard(){
+  const A=dayFood(S.day),act=+S.day.active||0,rb=restBurn(),tot=rb+act,def=tot-A.cal;
+  const rows=[];for(let i=1;i<=7;i++){const d=addDays(todayStr(),-i),x=dayDoc(d);if(!x||!x.active)continue;const e=dayFood(x).cal;if(!e)continue;rows.push({d,eat:e,burn:rb+(+x.active),def:rb+(+x.active)-e})}
+  const avg=rows.length?Math.round(rows.reduce((a,r)=>a+r.def,0)/rows.length):null;
+  return `<div class="card"><h2>Eaten vs burned</h2>
+  <div class="nums"><div class="num"><span class="tiny">Eaten today</span><b>${A.cal.toLocaleString()}</b><span class="tiny muted">calories logged</span></div>
+  <div class="num"><span class="tiny">Burned today</span><b>${act?tot.toLocaleString():"–"}</b><span class="tiny muted">${act?`${rb.toLocaleString()} resting + ${act.toLocaleString()} active`:"add your watch's active calories"}</span></div>
+  <div class="num"><span class="tiny">${def>=0?"Deficit":"Over"}</span><b style="color:${!act?"inherit":def>=0?"var(--good)":"var(--warn)"}">${act?Math.abs(def).toLocaleString():"–"}</b><span class="tiny muted">${act&&def>0?"about "+(def/3500).toFixed(2)+" lb today":""}</span></div></div>
+  <div class="row" style="margin-top:10px"><label class="tiny" style="font-weight:700" for="burn-act">Active calories from your watch</label><input id="burn-act" type="number" inputmode="numeric" data-in="active" value="${act||""}" style="width:110px"></div>
+  ${rows.length?`<p style="margin:10px 0 4px"><b>Last ${rows.length} day${rows.length>1?"s":""}:</b> ${avg>=0?"average deficit":"average surplus"} of ${Math.abs(avg).toLocaleString()} a day, about <b>${(Math.max(0,avg)*7/3500).toFixed(1)} lb a week</b>.</p><ul class="list tiny">${rows.map(r=>`<li><span class="grow">${short(r.d)}</span><span>ate ${r.eat.toLocaleString()} · burned ${r.burn.toLocaleString()}</span><b style="margin-left:8px;color:${r.def>=0?"var(--good)":"var(--warn)"}">${r.def>=0?"−":"+"}${Math.abs(r.def).toLocaleString()}</b></li>`).join("")}</ul>`:`<p class="tiny muted" style="margin:10px 0 0">Your weekly view fills in once you've logged food and active calories for a few days.</p>`}
+  <p class="tiny muted" style="margin:8px 0 0">Resting burn is estimated from your current weight. Active calories come from your watch, so days you don't wear it will look low.</p></div>`;
+}
+function macroCard2(){
+  const A=dayFood(S.day);
+  const bar=(lab,a,t,u)=>`<div style="margin-top:8px"><div class="row" style="justify-content:space-between"><span class="tiny" style="font-weight:700">${lab}</span><span class="tiny">${Math.round(a).toLocaleString()} / ${t.toLocaleString()}${u}</span></div><div class="mbar"><i style="width:${Math.min(100,a/t*100)}%"></i></div></div>`;
+  return `<div class="card"><h2>Macros today</h2>${bar("Calories",A.cal,TARGET.cal,"")}${bar("Protein",A.p,TARGET.p," g")}${bar("Carbs",A.c,TARGET.c," g")}${bar("Fat",A.f,TARGET.f," g")}${bar("Fiber",A.fb,FIBER_GOAL," g")}
+  <p class="tiny muted" style="margin:8px 0 0">Fills in from the food you log on Today.</p></div>`;
+}
+function weightCard(){
+  const W=(S.logs.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  return `<div class="card"><h2>Weight</h2>${spark(W,"lbs","lb")}<div class="row" style="margin-top:10px"><input type="number" step="0.1" id="w-in" placeholder="lbs" style="width:100px" aria-label="Weight in pounds"><input type="date" id="w-date" value="${todayStr()}" aria-label="Weigh-in date"><button class="btn sm primary" data-act="addWeight">Log</button></div>${W.length?`<ul class="list tiny" style="margin-top:8px">${W.slice(-4).reverse().map(x=>`<li><span class="grow">${short(x.date)}</span><b>${x.lbs} lb</b><button class="x" data-act="delLog" data-k="weights|${x.id}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}</div>`;
+}
+/* ---------- measurements ---------- */
+const MEAS=[["chest","Chest"],["waist","Waist"],["belly","Belly"],["hips","Hips"],["thigh","Thigh"],["arm","Arm"]];
+function addMeas(){
+  const o={id:uid(),date:($("#ms-date")||{}).value||todayStr()};let any=false;
+  MEAS.forEach(([k])=>{const v=parseFloat(($("#ms-"+k)||{}).value);if(v>0){o[k]=v;any=true}});
+  const msg=$("#ms-msg");if(!any){if(msg)msg.textContent="Add at least one measurement.";return}
+  S.logs.meas=(S.logs.meas||[]).filter(x=>x.date!==o.date).concat(o);save(pathOf.logs);
+}
+function measCard2(){
+  const M=(S.logs.meas||[]).slice().sort((a,b)=>a.date<b.date?-1:1),first=M[0],last=M[M.length-1],nx=last?addDays(last.date,14):todayStr();
+  const ch=k=>first&&last&&first!==last&&first[k]&&last[k]?last[k]-first[k]:null;
+  return `<div class="card"><h2>Measurements <span class="tiny muted">every 2 weeks, in inches</span></h2>
+  <p class="tiny" style="margin:0 0 8px">${last?`Next check: <b>${short(nx)}</b>`:"Measure first thing in the morning, tape snug but not tight."}</p>
+  <div class="ms-grid">${MEAS.map(([k,l])=>`<label class="tiny"><span>${l}</span><input type="number" step="0.1" inputmode="decimal" id="ms-${k}" placeholder="${last&&last[k]?last[k]:"in"}" aria-label="${l} in inches"></label>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><input type="date" id="ms-date" value="${todayStr()}" aria-label="Date"><button class="btn sm primary" data-act="x-meas">Save measurements</button><span class="tiny" id="ms-msg" role="alert" style="color:var(--bad)"></span></div>
+  <p class="tiny muted" style="margin:6px 0 0">Belly is around your belly button; waist is the narrowest spot above it. Thigh and arm: the widest part, same side each time.</p>
+  ${M.length?`<div style="overflow-x:auto;margin-top:10px"><table class="lt ms-t"><tr><th>Date</th>${MEAS.map(([,l])=>`<th>${l}</th>`).join("")}<th></th></tr>${M.slice().reverse().map(x=>`<tr><td>${short(x.date)}</td>${MEAS.map(([k])=>`<td>${x[k]||"–"}</td>`).join("")}<td><button class="x" data-act="x-measdel" data-k="${x.id}" aria-label="Delete">×</button></td></tr>`).join("")}
+  ${M.length>1?`<tr><td><b>Change</b></td>${MEAS.map(([k])=>{const c=ch(k);return `<td style="font-weight:700;color:${c==null?"inherit":c<=0?"var(--good)":"var(--warn)"}">${c==null?"–":(c>0?"+":"")+c.toFixed(1)}</td>`}).join("")}<td></td></tr>`:""}</table></div>`:""}</div>`;
+}
+/* ---------- progress photos (stored privately in Supabase, never on GitHub) ---------- */
+const PHOTO={},POSES=["Front","Side","Back"];
+async function getPhoto(id){if(PHOTO[id])return PHOTO[id];if(!sb||!user)return null;try{const {data}=await sb.from("kv").select("value").eq("key","photo/"+id).maybeSingle();if(data&&data.value&&data.value.d){PHOTO[id]=data.value.d;return PHOTO[id]}}catch(e){}return null}
+function loadPhotosFor(date){const L=(S.logs.photos||[]).filter(p=>p.date===date&&!PHOTO[p.id]);if(!L.length)return;Promise.all(L.map(p=>getPhoto(p.id))).then(()=>{if(S.view==="body")render()})}
+async function shrink(file){
+  let img;try{img=await createImageBitmap(file)}catch(e){img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)})}
+  const W=img.width,H=img.height,s=Math.min(1,1100/Math.max(W,H)),c=document.createElement("canvas");c.width=Math.round(W*s);c.height=Math.round(H*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",0.72);
+}
+async function addPhoto(file){
+  const m=$("#ph-msg"),say=x=>{if(m)m.textContent=x};
+  if(!sb||!user){say("You need to be online and logged in to save photos.");return}
+  say("Saving…");
+  try{const d=await shrink(file),id=uid(),date=($("#ph-date")||{}).value||todayStr(),pose=S.photoPose||"Front";
+    const {error}=await sb.from("kv").upsert({user_id:user.id,key:"photo/"+id,value:{d},updated_at:new Date().toISOString()},{onConflict:"user_id,key"});if(error)throw error;
+    PHOTO[id]=d;S.logs.photos=(S.logs.photos||[]).concat({id,date,pose});save(pathOf.logs);render();
+  }catch(e){say("Couldn't save that photo. Check your connection and try again.")}
+}
+async function delPhoto(id){S.logs.photos=(S.logs.photos||[]).filter(p=>p.id!==id);save(pathOf.logs);delete PHOTO[id];if(sb&&user){try{await sb.from("kv").delete().eq("key","photo/"+id)}catch(e){}}render()}
+function photoCell(p){if(!p)return `<div class="ph-cell ph-empty"><span class="tiny muted">No photo</span></div>`;const src=PHOTO[p.id];return `<div class="ph-cell">${src?`<img src="${src}" alt="${esc(p.pose)} photo, ${short(p.date)}">`:`<span class="tiny muted">Loading…</span>`}<button class="x ph-x" data-act="x-photodel" data-k="${p.id}" aria-label="Delete this photo">×</button></div>`}
+function photosCard(){
+  const P=(S.logs.photos||[]),dates=[...new Set(P.map(p=>p.date))].sort(),pose=S.photoPose||"Front";
+  let a=(S.cmp&&dates.includes(S.cmp.a)&&S.cmp.a)||dates[0],b=(S.cmp&&dates.includes(S.cmp.b)&&S.cmp.b)||dates[dates.length-1];if(a===b&&dates.length>1&&!(S.cmp&&S.cmp.b))b=dates.find(x=>x!==a);
+  if(a)loadPhotosFor(a);if(b&&b!==a)loadPhotosFor(b);
+  const col=(d,side)=>`<div class="ph-col"><select data-cmp="${side}" aria-label="Pick a date">${dates.map(x=>`<option value="${x}" ${x===d?"selected":""}>${nice(x)}</option>`).join("")}</select>${POSES.map(po=>`<div class="tiny q-l">${po}</div>${photoCell(P.find(p=>p.date===d&&p.pose===po))}`).join("")}</div>`;
+  return `<div class="card" style="grid-column:1/-1"><h2>Progress photos <span class="tiny muted">private to your account</span></h2>
+  <div class="row"><span class="tiny" style="font-weight:700">Which pose?</span>${POSES.map(x=>`<button class="chip ${pose===x?"on":""}" data-act="x-pose" data-k="${x}" aria-pressed="${pose===x}">${x}</button>`).join("")}</div>
+  <div class="row" style="margin-top:8px"><input type="date" id="ph-date" value="${todayStr()}" aria-label="Photo date"><label class="btn sm primary" style="display:inline-block">Add ${pose.toLowerCase()} photo<input type="file" id="ph-file" accept="image/*" hidden></label><span class="tiny" id="ph-msg" role="status"></span></div>
+  <p class="tiny muted" style="margin:6px 0 0">Take a new one or pick from your camera roll. For older "before" photos, change the date first. Same spot, same light, same outfit each time makes the difference easy to see.</p>
+  ${dates.length?`<div class="ph-cmp">${col(a,"a")}${dates.length>1?col(b,"b"):""}</div>`:`<div class="empty" style="margin-top:10px">Your photos show up here. Once you have two dates, you can compare them side by side.</div>`}</div>`;
+}
+function cycleCard(){
+  const P=periodsSorted(),c=cycleInfo(todayStr());
+  return `<div class="card"><h2>Cycle</h2>${c?`<div class="nums"><div class="num"><span class="tiny">Today</span><b>Day ${c.day}</b><span class="tiny muted">of about ${c.len}</span></div><div class="num"><span class="tiny">Next period</span><b>${short(c.next)}</b><span class="tiny muted">${c.inPeriod?"period week":c.pre?"coming up: cravings and water weight are normal":"estimated"}</span></div></div>`:`<div class="empty">Log the first day of your period to start predictions.</div>`}
+  <div class="row" style="margin-top:10px"><input type="date" id="p-date" value="${todayStr()}" aria-label="Period start date"><button class="btn sm primary" data-act="addP">Period started</button></div>${P.length?`<ul class="list tiny" style="margin-top:6px">${P.slice(-3).reverse().map(d=>`<li><span class="grow">Started ${short(d)}</span><button class="x" data-act="delP" data-k="${d}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}</div>`;
+}
+document.addEventListener("change",ev=>{const el=ev.target;
+  if(el.id==="ph-file"&&el.files[0]){addPhoto(el.files[0]);el.value=""}
+  else if(el.dataset&&el.dataset.cmp){S.cmp=Object.assign({},S.cmp,{[el.dataset.cmp]:el.value});loadPhotosFor(el.value);render()}});
+document.addEventListener("input",ev=>{const el=ev.target;if(el.dataset&&el.dataset.in==="active"){S.day.active=Math.max(0,parseInt(el.value)||0);touchDay()}});
 /* ---------- gym ---------- */
 function lastLift(ex,before){return (S.logs.lifts||[]).filter(x=>x.ex===ex&&(!before||x.date<before)).sort((a,b)=>a.date<b.date?1:-1)[0]}
 function liftCard(name,isToday){
@@ -1444,7 +1515,7 @@ function render(){
   const v=S.view;
   $("#view").innerHTML=v==="month"?viewMonth():v==="year"?viewYear():v==="body"?viewBody():v==="gym"?viewGym():v==="health"?viewHealth():v==="home"?viewHome():v==="trip"?viewTrip():v==="timing"?viewTiming():viewToday();
 }
-function route(){let h=location.hash.slice(1);if(h==="week")h="month";S.view=["today","month","body","gym","health","home","trip","timing"].includes(h)?h:"today"}
+function route(){let h=location.hash.slice(1);if(h==="week")h="month";S.view=["today","month","body","gym","health","home","trip"].includes(h)?h:"today"}
 addEventListener("hashchange",()=>{route();if(S.view==="timing")loadTiming();render();loadView();scrollTo(0,0)});
 
 /* ---------- actions ---------- */
@@ -1550,10 +1621,11 @@ document.addEventListener("input",ev=>{
 });
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter")return;const id=ev.target.id;const map={"pn-text":"addPN","h-text":"addItem","e-text":"addErrand","supp-in":"addSupp","pk-in":"addPack","w-in":"addWeight"};if(map[id]){ev.preventDefault();document.querySelector(`[data-act="${map[id]}"]`).click()}});
 setInterval(()=>{if(S.view==="today"&&S.date===todayStr())requestRender()},60000);
-{const _vh=viewHealth;viewHealth=function(){return _vh.apply(this,arguments)+`<div style="margin-top:14px">${booksCard()}</div>`};
+{const _vh=viewHealth;viewHealth=function(){checkMiles();return `<div class="grid two" style="margin-bottom:14px">${shotCard()}${quitCard()}${cycleCard()}${booksCard()}</div>`+_vh.apply(this,arguments)+`<div style="margin-top:14px">${milestoneCard()}</div>`};
  const _vho=viewHome;viewHome=function(){return _vho.apply(this,arguments)+`<div style="margin-top:14px">${maintCard()}</div>`};
  const _vm=viewMonth;viewMonth=function(){return _vm.apply(this,arguments)+`<div style="margin-top:14px">${maintCard("Coming up: cats, refills, hair")}</div>`};
- const _vb=viewBody;viewBody=function(){checkMiles();return `<div style="margin-bottom:14px">${historyCard()}</div>`+_vb.apply(this,arguments)+`<div style="margin-top:14px">${milestoneCard()}</div>`};}
+ viewBody=function(){return `<div class="grid two">${planCard()}${sixCard()}${macroCard2()}${burnCard()}${stepsWater()}${weightCard()}<div style="grid-column:1/-1">${historyCard()}</div>${measCard2()}${photosCard()}</div>`};
+ const _lv=loadView;loadView=function(){_lv.apply(this,arguments);if(S.view==="body")loadDays(addDays(todayStr(),-8),todayStr())};}
 init();
 </script>
 </body>
