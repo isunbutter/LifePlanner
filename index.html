@@ -262,6 +262,21 @@ select{max-width:100%}
 .ph-cell{position:relative;border-radius:14px;overflow:hidden;background:var(--soft);aspect-ratio:3/4;display:grid;place-items:center}
 .ph-cell img{width:100%;height:100%;object-fit:cover;display:block}
 .ph-x{position:absolute;top:6px;right:6px;background:var(--card);border-radius:50%}
+.ck-list{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.ck-row{border:1.5px solid var(--line);border-radius:14px;padding:12px;background:var(--card)}
+.ck-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ck-st{font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.ck-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.ck-dates label{display:flex;flex-direction:column;gap:3px;font-weight:700}
+.ck-dates input{width:100%}
+.hist{max-height:260px;overflow-y:auto;margin-top:6px;border-top:1.5px solid var(--line);padding-top:4px}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:inline-grid;place-items:center;flex:0 0 auto;cursor:pointer;padding:0}
+.chk.on{background:var(--accent);border-color:var(--accent)}
+.chk svg{width:13px;height:13px;stroke:var(--accent-ink)}
+.lack{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lack li{display:flex;flex-direction:column;gap:2px;border-radius:12px;padding:10px 12px;border-left:5px solid var(--warn);background:var(--home-bg)}
+.lack li.info{border-left-color:var(--focus-dot);background:var(--focus-bg)}
+.x[disabled]{opacity:.3;cursor:default}
 </style>
 </head>
 <body>
@@ -561,7 +576,17 @@ const WEEK_PICKS=[
   {lunch:"A",dinner:"D",snack1:"C",snack2:"E"},{lunch:"B",dinner:"A",snack1:"A",snack2:"C"},{lunch:"C",dinner:"B",snack1:"B",snack2:"D"},{lunch:"A",dinner:"C",snack1:"A",snack2:"A"}];
 const FIBER_GOAL=30;
 const SUNDAY_PREP=["Slow-cook the chicken in salsa verde","Slow-cook the pork in chipotle salsa","Hard-boil the eggs","Pickle the onions","Bag 7 smoothie packs","Wash and chop romaine","Portion the meat into containers"];
-const DEEP={"2026-11-29":"Both bedrooms (home reset)"};
+const DEEP={"2026-11-30":"Bedroom + both bathrooms","2026-12-01":"Kitchen + living room","2026-12-02":"Laundry room + office"};
+const ZONE_CLEAN=[
+  ["Kitchen",["Wipe counters + backsplash","Clean stovetop + microwave","Wipe cabinet + appliance fronts","Scrub the sink","Take out trash + wipe the can","Sweep + mop the floor"]],
+  ["Bathrooms",["Clean the toilets","Scrub sinks + counters","Clean mirrors","Scrub shower + tub","Wash bath mats + towels","Mop the floors"]],
+  ["Bedroom + closet",["Change the sheets","Dust nightstands + dresser","Wipe mirrors","Put clothes away","Vacuum under the bed","Vacuum or mop the floor"]],
+  ["Living room",["Dust shelves + TV","Wipe tables + surfaces","Vacuum the couch","Wipe switches + door handles","Vacuum + mop the floor"]],
+  ["Laundry + office",["Wipe washer + dryer","Clean the lint trap","Dust desk + monitor","Wipe keyboard + mouse","Clean around the litter box","Empty trash + mop the floor"]]];
+const DEEP_ZONES={"2026-11-30":["Bathrooms","Bedroom + closet"],"2026-12-01":["Kitchen","Living room"],"2026-12-02":["Laundry + office"]};
+function cleanLog(){return (S.home&&S.home.cleanLog)||[]}
+function zoneLast(z,before){const L=cleanLog().filter(x=>x.zone===z&&(!before||x.date<before)).map(x=>x.date).sort();return L[L.length-1]||null}
+function nextZone(d){let best=0,bd="9999";ZONE_CLEAN.forEach(([z],i)=>{const l=zoneLast(z,d)||"0000";if(l<bd){bd=l;best=i}});return best}
 const BEDTIME_STRETCH="Child's pose 2 min, figure-4 glute stretch 1 min each side, lying spinal twist 1 min each side, legs up the wall 3 min.";
 function plannedPicks(d){return {}}
 function mealOf(slot,k){return {k:"",n:"",cal:0,p:0,c:0,f:0,fb:0}}
@@ -593,8 +618,8 @@ function rawBlocks(d){
   const lastW=(S.logs.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1).filter(x=>x.date<d).pop();
   add({id:"cats-am",time:"6:00",t:"Feed the cats + scoop the litter",d:"Breakfast for the cats, then a quick scoop.",w:"First thing, so it never gets missed.",c:"home",ess:true,groups:[["",["Feed the cats","Scoop the litter"]]],ask:{type:"steps",all:true}});
   add({id:"weigh",time:"6:05",t:"Weigh in",d:"After the bathroom, before eating or drinking. Same scale, same spot.",w:(lastW?`Last: ${lastW.lbs} lb. `:"")+(period?"Cycle week: a jump is probably water, not fat.":"Your 7-day average sets your calories and your July 1 pace."),c:"body",ess:true,ask:{type:"weight"}});
-  const short=d===S.date&&S.day.short;
-  add({id:"walk-am",time:"6:20",t:short?"Short walk today, 1 hour":"Vinoy walk, 2 hours",d:short?"Walking pad or an easy loop. It still counts.":"20-minute drive. Electrolytes, loaded tea and your audiobook. Goal: about 11k steps.",w:"About 680 of the calories you burn today. Rain or heat? Walking pad, treadmill or an indoor video.",c:"body",ess:true,ask:{type:"walk"}});
+  const isShort=d===S.date&&S.day.short;
+  add({id:"walk-am",time:"6:20",t:isShort?"Short walk today, 1 hour":"Vinoy walk, 2 hours",d:isShort?"Walking pad or an easy loop. It still counts.":"20-minute drive. Electrolytes, loaded tea and your audiobook. Goal: about 11k steps.",w:"About 680 of the calories you burn today. Rain or heat? Walking pad, treadmill or an indoor video.",c:"body",ess:true,ask:{type:"walk"}});
   add({id:"stretch",time:"8:40",t:"Stretch at the park, 30 min",d:STRETCH.map(x=>x[0]).slice(0,5).join(", ")+", and the rest of your routine in the Gym tab.",w:"Your muscles are warm now, which is when stretching works best.",c:"body",ask:{type:"done",opts:["All 30 minutes","Some of it","Skipped"]}});
   add({id:"m-breakfast",time:"9:30",t:"Breakfast",d:"Log what you had: calories, protein, carbs, fat, fiber.",w:"Eat something before your vitamins and the shot. It keeps nausea away.",c:"meal",meal:"breakfast",ess:true,ask:{type:"meal",slot:"breakfast"}});
   add({id:"vit",time:"9:31",t:"Vitamins",d:"Multivitamin, vitamin D, creatine and fish oil, with food.",w:"With food so they don't upset your stomach.",c:"care",ess:true,groups:[["",["Multivitamin","Vitamin D","Creatine","Fish oil"]]],ask:{type:"steps",all:true}});
@@ -603,7 +628,9 @@ function rawBlocks(d){
   if([0,2,4].includes(w))add({id:"hair",time:"9:45",t:"Hair wash day",d:"Shampoo, condition, then your treatments.",w:"Monday, Wednesday and Friday.",c:"care",groups:[["",["Shampoo","Condition or mask","Treatment","Style"]]],ask:{type:"steps",all:true}});
   add({id:"m-lunch",time:"10:15",t:"Lunch",d:"Make it, eat it, log it: calories, protein, carbs, fat, fiber.",w:"Aim for a big protein hit, around 50 to 60 g.",c:"meal",meal:"lunch",ess:true,ask:{type:"meal",slot:"lunch"}});
   add({id:"basics",time:"10:45",t:"Morning basics",d:mop?"Mop day today (every 3 days).":"About 15 minutes.",w:"A clean reset before work time.",c:"home",ess:true,groups:[["",["Vacuum","Wipe counters","Laundry"].concat(mop?["Mop"]:[])]],ask:{type:"steps",all:true}});
+  if(!DEEP[d]&&!(wkend&&RAW===false&&false)){const Z=ZONE_CLEAN[nextZone(d)],lc=zoneLast(Z[0],d);add({id:"zone",time:"11:00",t:"Zone clean: "+Z[0],d:Z[1].length+" quick tasks. "+(lc?"Last cleaned "+short(lc)+".":"Not cleaned yet in the app."),w:"The app picks the zone that's gone longest without a clean.",c:"home",groups:[["",Z[1]]],ask:{type:"steps"}})}
   if(DEEP[d])add({id:"deep",time:"11:00",t:"Deep clean: "+DEEP[d],d:"The full checklist is in your Google Sheet, Deep Clean Checklist.",w:"Keep the cats out of rooms while bug spray dries.",c:"home",ask:{type:"done",opts:["Finished it","Got halfway","Moving it to another day"]}});
+  add({id:"proj",time:"11:01",t:"House project",d:"Pick one from Organizing projects in the Home tab, or any spot that bugs you.",w:"Small projects every day add up to a home you love.",c:"home",ask:{type:"done",opts:["Organized something","Worked on a bigger project","Skipped today"]}});
   const plan=((S.logs.plans||{})[d]||[]).filter(Boolean);
   if(!wkend)add({id:"focus",time:"11:00",t:"Work time",d:plan.length?"You planned: "+plan.join(" · "):"House projects, the business, productive stuff. Free-form.",w:"Whatever moves your life forward.",c:"focus",ask:{type:"focus"}});
   else add({id:"free",time:"11:00",t:"Free time",d:plan.length?"You planned: "+plan.join(" · "):"Plans with people, rest, fun."+(w===6?" Sunday prep fits in here too.":""),w:"Book things with friends and family here.",c:"chill",ask:{type:"done",opts:["Saw people","Rested","Did a project"]}});
@@ -618,7 +645,7 @@ function rawBlocks(d){
   if(w===6)add({id:"review",time:"16:00",t:"Sunday check-in, 10 min",d:"Your week in numbers, wins, what to change, grocery spend.",w:"Ten minutes that set up the whole week.",c:"focus",ask:{type:"review"}});
   add({id:"m-dinner",time:wkend?"18:00":"18:15",t:"Dinner",d:"Cook double for Jack, then log your portion.",w:"Protein and fiber, so you're full until bed.",c:"meal",meal:"dinner",ess:true,ask:{type:"meal",slot:"dinner"}});
   add({id:"supp-pm",time:"19:15",t:"Magnesium",d:"With dinner or at bedtime.",w:"Helps sleep, cramps and digestion.",c:"care",ask:{type:"tap"}});
-  add({id:"night",time:"19:45",t:"Clean up + afternoon basics",d:"Dishes, vacuum, counters, fold laundry, feed the cats.",w:"Wake up to a clean house.",c:"home",ess:true,groups:[["",["Dishes","Vacuum","Wipe counters","Fold laundry","Feed the cats"]]],ask:{type:"steps",all:true}});
+  add({id:"night",time:"19:45",t:"Clean up + afternoon basics",d:"Dishes, counters, fold laundry, feed the cats.",w:"Wake up to a clean house.",c:"home",ess:true,groups:[["",["Dishes","Wipe counters","Fold laundry","Feed the cats"]]],ask:{type:"steps",all:true}});
   add({id:"m-snack2",time:"20:30",t:"Night snack",d:"Log it if you have one.",w:period?"Craving week: a chocolate protein shake is a great pick.":"Only if you still need protein.",c:"meal",meal:"snack2",ask:{type:"meal",slot:"snack2"}});
   add({id:"plan",time:"21:00",t:"Plan tomorrow + journal",d:"Write your day, tap Fill in my day, then pick tomorrow's top 3.",w:"Tomorrow-you wakes up knowing exactly what to do.",c:"focus",ess:true,ask:{type:"journal"}});
   add({id:"routine-pm",time:"21:05",t:"Night skincare + breathing",d:"Night skincare, then 5 minutes of slow breathing (in for 4, out for 6).",w:"Signals your body it's time to sleep.",c:"care",ess:true,groups:pmGroups,ask:{type:"steps",all:true}});
@@ -857,10 +884,11 @@ function quitCard(){
   <div class="tiny" style="font-weight:700;margin-top:12px">Had a craving? Log what got you through it.</div>
   <div class="row" style="margin-top:5px">${SWAPS.map(x=>`<button class="chip" data-act="crave" data-k="${esc(x)}">${esc(x)}</button>`).join("")}</div>
   ${(S.logs.cravings||[]).length?`<p class="tiny muted" style="margin:8px 0 0">What works for you most: ${esc(Object.entries((S.logs.cravings||[]).reduce((a,c)=>(a[c.how]=(a[c.how]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]+" ("+x[1]+")").join(", "))}</p>`:""}
+  ${cravingLog()}
   <div class="row" style="margin-top:10px"><label class="tiny" for="q-date">Quit date</label><input type="date" id="q-date" data-in="quitDate" value="${quitDate()}"><button class="btn sm ghost" data-act="slip">I smoked today</button></div>
   <details style="margin-top:10px"><summary class="tiny" style="font-weight:700;cursor:pointer">The first two weeks</summary><ul class="tiny" style="margin:6px 0 0;padding-left:18px">
     <li>Trouble sleeping, vivid dreams, irritability and low appetite are common early on and usually ease within a couple of weeks.</li>
-    <li>Evenings are the hardest. Your 8:30 stretch and wind-down routine are your replacement ritual.</li>
+    <li>Evenings are the hardest. Your bedtime stretch and wind-down routine are your replacement ritual.</li>
     <li>A slip isn't a reset to zero. Log it, notice what set it off, and keep going.</li></ul></details></div>`;
 }
 const uniqA=a=>Array.from(new Set(a));
@@ -916,7 +944,7 @@ function maintCard(title){
   const L=maint().slice().sort((a,b)=>maintDue(a)<maintDue(b)?-1:1),t=todayStr();
   return `<div class="card"><h2>${title||"Maintenance list"} <span class="tiny muted">tap a name to edit</span></h2><ul class="list">${L.map(m=>{const due=maintDue(m),over=!!m.last&&due<=t;
     if(S.maintEd===m.id)return `<li style="flex-wrap:wrap;gap:6px"><input type="text" id="me-n" value="${esc(m.n)}" style="flex:1 1 100%" aria-label="Name"><label class="tiny">Every <input type="number" id="me-e" value="${m.every}" style="width:70px" aria-label="Every how many days"> days</label><label class="tiny">Last done <input type="date" id="me-l" value="${m.last||""}" aria-label="Last done"></label><button class="btn sm primary" data-act="x-maintsave" data-k="${m.id}">Save</button><button class="linkbtn" data-act="x-maintcancel">Cancel</button><button class="x" data-act="x-maintdel" data-k="${m.id}" aria-label="Delete ${esc(m.n)}">×</button></li>`;
-    return `<li><button class="linkbtn grow" style="text-align:left;text-decoration:none;color:inherit;padding:0" data-act="x-maintedit" data-k="${m.id}"><b>${esc(m.n)}</b> <span class="tiny muted">every ${m.every} days${m.last?" · last "+short(m.last):""}</span></button><span class="tiny" style="font-weight:700;color:${over?"var(--warn)":"var(--ink-2)"}">${!m.last?"Not started":over?"Due now":"Due "+short(due)}</span><button class="btn sm" data-act="x-maint" data-k="${m.id}">Done</button></li>`}).join("")}</ul>
+    return `<li><button class="linkbtn grow" style="text-align:left;text-decoration:none;color:inherit;padding:0" data-act="x-maintedit" data-k="${m.id}"><b>${esc(m.n)}</b> <span class="tiny muted">every ${m.every} days</span>${(m.hist||[]).length?`<span class="tiny muted" style="display:block">Done: ${(m.hist||[]).slice().reverse().slice(0,4).map(short).join(", ")}${m.hist.length>4?" +"+(m.hist.length-4)+" more":""}</span>`:m.last?`<span class="tiny muted" style="display:block">Last: ${short(m.last)}</span>`:""}</button><span class="tiny" style="font-weight:700;color:${over?"var(--warn)":"var(--ink-2)"}">${!m.last?"Not started":over?"Due now":"Due "+short(due)}</span><button class="btn sm" data-act="x-maint" data-k="${m.id}">Done</button></li>`}).join("")}</ul>
   <div class="row" style="margin-top:8px"><input type="text" id="mt-n" placeholder="Replace air filter" style="flex:1" aria-label="New item"><input type="number" id="mt-e" placeholder="days" style="width:80px" aria-label="Every how many days"><button class="btn sm" data-act="x-maintadd">Add</button></div></div>`;
 }
 /* ---------- books ---------- */
@@ -935,7 +963,7 @@ function askConfig(b){
     return {q:"What did you do?",groups:[{key:"s",multi:true,opts:keys.map((k,i)=>({v:k,l:labels[i]})),def:on.length?on:keys}],fields:[],
       save(sel){const pick=sel.s||[];if(!pick.length)return "Pick at least one, or tap Just mark done.";keys.forEach(k=>markSub(k,pick.includes(k)));setAns(b.id,pick.length===keys.length?"All done":`${pick.length} of ${keys.length} done`);stampEnd(b.id,isDone(b))}};}
   if(t==="done"){const o=b.ask.opts||["Done","Skipped"];return {q:"How did it go?",groups:[{key:"o",opts:o.map(v=>({v,l:v})),def:[o[0]]}],fields:[],
-      save(sel){const v=(sel.o||[])[0];if(!v)return "Pick one.";const no=/skip|moving/i.test(v);setCheck(b.id,!no);stampEnd(b.id,!no);setAns(b.id,v)}};}
+      save(sel){const v=(sel.o||[])[0];if(!v)return "Pick one.";const no=/skip|moving/i.test(v);setCheck(b.id,!no);stampEnd(b.id,!no);setAns(b.id,v);if(b.id==="stretch")addDayTo("stretchDays",!no);if(b.id==="deep"&&/finished/i.test(v))logDeep();if(b.id==="proj")logProj(v,no)}};}
   if(t==="weight"){const W=(S.logs.weights||[]).slice().sort((a,c)=>a.date<c.date?-1:1),last=W.filter(x=>x.date<S.date).pop(),avg=wAvg(addDays(S.date,-6),S.date);
     return {q:(last?`Last weigh-in: ${last.lbs} lb (${short(last.date)}). `:"")+(avg!=null?`7-day average: ${avg.toFixed(1)}. `:"")+"What does the scale say?",groups:[],fields:[{key:"w",ph:"Weight in lb",num:true}],
       save(sel,v){const n=parseFloat(v.w);if(!(n>80&&n<500))return "Enter your weight in pounds.";S.logs.weights=(S.logs.weights||[]).filter(x=>x.date!==S.date).concat({id:uid(),date:S.date,lbs:Math.round(n*10)/10});save(pathOf.logs);setCheck("weigh",true);
@@ -963,7 +991,7 @@ function askConfig(b){
         if(m){const raw=m[1].trim(),names=(LIFTS[b.gym.t]||[]).map(x=>x[0]),ex=names.find(n=>n.toLowerCase().includes(raw.toLowerCase())||raw.toLowerCase().includes(n.toLowerCase().split(/[ ,]/)[0]))||raw.replace(/^./,c=>c.toUpperCase());
           S.logs.lifts=(S.logs.lifts||[]).filter(x=>!(x.date===S.date&&x.ex===ex)).concat({id:uid(),date:S.date,ex,w:+m[2],reps:+m[3]});save(pathOf.logs);lift=` · ${ex} ${m[2]} x ${m[3]}`}
         else if(v.l)return "Write it like: hip thrust 95 x 12";
-        if(v.l)S.day.workout=v.l;setAns("gym",o+lift)}};}
+        if(v.l)S.day.workout=v.l;setAns("gym",o+lift);if(no)S.logs.sessions=(S.logs.sessions||[]).filter(x=>x.date!==S.date);else logSession(b,o,lift.replace(/^ · /,""))}};}
   if(t==="focus"||t==="errands"){const o=t==="focus"?["House project","Business","Job search","Creative","Zone clean"]:["Groceries","Refills","Cat supplies","Pharmacy","Other"];
     return {q:t==="focus"?"What did you work on?":"What did you get done?",groups:[{key:"o",multi:true,opts:o.map(v=>({v,l:v})),def:[]}],fields:[{key:"n",ph:t==="focus"?"Anything specific? (optional)":"Notes, like what you still need (optional)"}],
       save(sel,v){const p=sel.o||[];if(!p.length&&!v.n)return "Pick at least one or add a note.";setCheck(b.id,true);stampEnd(b.id,true);setAns(b.id,p.join(", ")+(v.n?(p.length?" · ":"")+v.n:""))}};}
@@ -1070,9 +1098,9 @@ function handleX(el,ev){
       const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);if(e)vals[f.key]=e.value});if(g==="m"&&v.startsWith("my:")&&S.ask.sel.m.length){const x=(S.logs.myMeals||[]).find(y=>"my:"+y.id===v);if(x)Object.assign(vals,{n:x.t,cal:x.cal,p:x.p,c:x.c||0,f:x.f||0,fb:x.fb||0})}render();Object.entries(vals).forEach(([fk,fv])=>{const e=$("#af-"+fk);if(e)e.value=fv});return}
     case "x-save":{const b=findB(k),cfg=b&&askConfig(b);if(!cfg)return;const vals={};(cfg.fields||[]).forEach(f=>{const e=$("#af-"+f.key);vals[f.key]=e?e.value.trim():""});
       const err=cfg.save(S.ask?S.ask.sel:{},vals);if(err){const e=$("#q-err");if(e)e.textContent=err;return}
-      const wasDone=isDone(b);S.ask=null;touchDay();if(isDone(b))confetti(cx0,cy0);break}
-    case "x-quick":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;markBlock(b,true);stampEnd(k,true);if(k==="walk-am")addDayTo("walkDays",true);if(k==="gym")addDayTo("gymDays",true);setAns(k,b.meal?mealAns(b.meal)||"Done":"Done");S.ask=null;touchDay();confetti(cx0,cy0);break}
-    case "x-undo":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;if(b.meal)S.day.extra=(S.day.extra||[]).filter(x=>x.slot!==b.meal);markBlock(b,false);stampEnd(k,false);setAns(k,null);if(k==="walk-am")addDayTo("walkDays",false);if(k==="gym")addDayTo("gymDays",false);S.ask=null;touchDay();break}
+      const wasDone=isDone(b);S.ask=null;if(b.id==="zone")syncZoneFromDay();touchDay();if(isDone(b))confetti(cx0,cy0);break}
+    case "x-quick":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;markBlock(b,true);stampEnd(k,true);if(k==="walk-am")addDayTo("walkDays",true);if(k==="gym"){addDayTo("gymDays",true);logSession(b,"Done","")}if(k==="stretch")addDayTo("stretchDays",true);if(k==="deep")logDeep();setAns(k,b.meal?mealAns(b.meal)||"Done":"Done");S.ask=null;if(k==="zone")syncZoneFromDay();touchDay();confetti(cx0,cy0);break}
+    case "x-undo":{const b=blocksFor(S.date).find(x=>x.id===k);if(!b)return;if(b.meal)S.day.extra=(S.day.extra||[]).filter(x=>x.slot!==b.meal);markBlock(b,false);stampEnd(k,false);setAns(k,null);if(k==="walk-am")addDayTo("walkDays",false);if(k==="gym"){addDayTo("gymDays",false);S.logs.sessions=(S.logs.sessions||[]).filter(x=>x.date!==S.date);save(pathOf.logs)}if(k==="stretch")addDayTo("stretchDays",false);if(k==="zone")syncZoneFromDay();S.ask=null;touchDay();break}
     case "x-fooddel":{const it=(S.day.extra||[]).find(x=>x.id===k);S.day.extra=(S.day.extra||[]).filter(x=>x.id!==k);if(it){const blk=blocksFor(S.date).find(x=>x.meal===it.slot);if(blk){const a=mealAns(it.slot);setAns(blk.id,a);if(!a){setCheck(blk.id,false);stampEnd(blk.id,false)}}}touchDay();break}
     case "x-maintedit":{S.maintEd=k;break}
     case "x-maintsave":{const m=maint().find(x=>x.id===k),n=$("#me-n").value.trim(),e=parseInt($("#me-e").value);if(!m)return;if(!n){$("#me-n").focus();return}if(!(e>0)){$("#me-e").focus();return}m.n=n;m.every=e;const l=$("#me-l").value;m.last=l||null;save(pathOf.home);S.maintEd=null;break}
@@ -1082,11 +1110,16 @@ function handleX(el,ev){
     case "x-pose":{S.photoPose=k;break}
     case "x-photodel":{delPhoto(k);break}
     case "x-cmp":{const [i,v]=k.split("|");S.cmp=Object.assign({},S.cmp,{[i]:v});loadPhotosFor(v);break}
+    case "x-cleantask":{const i=k.indexOf("|"),z=k.slice(0,i),task=k.slice(i+1),td=todayStr(),cur=cleanLog().find(x=>x.zone===z&&x.date===td),L=cur?cur.tasks.slice():[];const on=!L.includes(task);logClean(z,on?L.concat(task):L.filter(x=>x!==task),td);if(on)confetti(cx0,cy0);break}
+    case "x-ged":{S.gymEd=k;break}
+    case "x-gdel":case "x-gup":case "x-gdown":{const n=S.gymEd&&LIFT_ORIG[S.gymEd]?S.gymEd:Object.keys(LIFT_ORIG)[0],L=(LIFTS[n]||[]).slice(),i=+k;if(a==="x-gdel")L.splice(i,1);else{const j=a==="x-gup"?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]]}gymPlanSet(n,L);break}
+    case "x-gadd":{const n=S.gymEd&&LIFT_ORIG[S.gymEd]?S.gymEd:Object.keys(LIFT_ORIG)[0],nm=$("#ge-n").value.trim(),sc=$("#ge-s").value.trim()||"3 x 10 to 12";if(!nm){$("#ge-n").focus();return}gymPlanSet(n,(LIFTS[n]||[]).concat([[nm,sc,5].concat($("#ge-x").checked?[1]:[])]));break}
+    case "x-greset":{const G=Object.assign({},S.logs.gymPlan);delete G[k];S.logs.gymPlan=G;save(pathOf.logs);applyGymPlan();break}
     case "x-water":{S.day.water=Math.max(0,(S.day.water||0)+(+k));touchDay();break}
     case "x-push":{if(k==="open")S.open.push=true;else{S.open.push=false;if(k==="short"){S.day.short=true;touchDay()}}break}
     case "x-claim":{S.logs.claimed=Object.assign({},S.logs.claimed,{[k]:todayStr()});save(pathOf.logs);confetti(cx0,cy0);break}
     case "x-review":{const ws=weekStart(S.date);S.logs.weekly=Object.assign({},S.logs.weekly);S.logs.weekly[ws]=Object.assign({},S.logs.weekly[ws],{done:todayStr()});save(pathOf.logs);setCheck("review",true);setAns("review","Checked in");S.open.review=false;touchDay();confetti(cx0,cy0);break}
-    case "x-maint":{const m=maint().find(x=>x.id===k);if(m){m.last=todayStr();save(pathOf.home);confetti(cx0,cy0)}break}
+    case "x-maint":{const m=maint().find(x=>x.id===k);if(m){const td=todayStr();m.last=td;m.hist=[...new Set((m.hist||[]).concat(td))].sort();save(pathOf.home);confetti(cx0,cy0)}break}
     case "x-maintdel":{S.home.maint=maint().filter(x=>x.id!==k);save(pathOf.home);break}
     case "x-maintadd":{const n=$("#mt-n").value.trim(),e=parseInt($("#mt-e").value);if(!n){$("#mt-n").focus();return}if(!(e>0)){$("#mt-e").focus();return}S.home.maint=maint().concat({id:uid(),n,every:e,last:null});save(pathOf.home);break}
     case "x-bookadd":{const t=$("#bk-t").value.trim();if(!t){$("#bk-t").focus();return}S.logs.books=(S.logs.books||[]).concat({id:uid(),t,a:$("#bk-a").value.trim(),st:"Up next"});save(pathOf.logs);break}
@@ -1158,7 +1191,7 @@ function macroCard2(){
 }
 function weightCard(){
   const W=(S.logs.weights||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
-  return `<div class="card"><h2>Weight</h2>${spark(W,"lbs","lb")}<div class="row" style="margin-top:10px"><input type="number" step="0.1" id="w-in" placeholder="lbs" style="width:100px" aria-label="Weight in pounds"><input type="date" id="w-date" value="${todayStr()}" aria-label="Weigh-in date"><button class="btn sm primary" data-act="addWeight">Log</button></div>${W.length?`<ul class="list tiny" style="margin-top:8px">${W.slice(-4).reverse().map(x=>`<li><span class="grow">${short(x.date)}</span><b>${x.lbs} lb</b><button class="x" data-act="delLog" data-k="weights|${x.id}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}</div>`;
+  return `<div class="card"><h2>Weight</h2>${spark(W,"lbs","lb")}<div class="row" style="margin-top:10px"><input type="number" step="0.1" id="w-in" placeholder="lbs" style="width:100px" aria-label="Weight in pounds"><input type="date" id="w-date" value="${todayStr()}" aria-label="Weigh-in date"><button class="btn sm primary" data-act="addWeight">Log</button></div>${W.length?`<div class="hist"><ul class="list tiny" style="margin-top:8px">${W.slice().reverse().map(x=>`<li><span class="grow">${short(x.date)}</span><b>${x.lbs} lb</b><button class="x" data-act="delLog" data-k="weights|${x.id}" aria-label="Delete">×</button></li>`).join("")}</ul></div>`:""}</div>`;
 }
 /* ---------- measurements ---------- */
 const MEAS=[["chest","Chest"],["waist","Waist"],["belly","Belly"],["hips","Hips"],["thigh","Thigh"],["arm","Arm"]];
@@ -1212,12 +1245,118 @@ function photosCard(){
 function cycleCard(){
   const P=periodsSorted(),c=cycleInfo(todayStr());
   return `<div class="card"><h2>Cycle</h2>${c?`<div class="nums"><div class="num"><span class="tiny">Today</span><b>Day ${c.day}</b><span class="tiny muted">of about ${c.len}</span></div><div class="num"><span class="tiny">Next period</span><b>${short(c.next)}</b><span class="tiny muted">${c.inPeriod?"period week":c.pre?"coming up: cravings and water weight are normal":"estimated"}</span></div></div>`:`<div class="empty">Log the first day of your period to start predictions.</div>`}
-  <div class="row" style="margin-top:10px"><input type="date" id="p-date" value="${todayStr()}" aria-label="Period start date"><button class="btn sm primary" data-act="addP">Period started</button></div>${P.length?`<ul class="list tiny" style="margin-top:6px">${P.slice(-3).reverse().map(d=>`<li><span class="grow">Started ${short(d)}</span><button class="x" data-act="delP" data-k="${d}" aria-label="Delete">×</button></li>`).join("")}</ul>`:""}</div>`;
+  <div class="row" style="margin-top:10px"><input type="date" id="p-date" value="${todayStr()}" aria-label="Period start date"><button class="btn sm primary" data-act="addP">Period started</button></div>${P.length?`<div class="tiny" style="font-weight:700;margin-top:10px">Period log</div>${histList(P.slice().reverse().map(d=>`<li><span class="grow">Started ${nice(d)}</span><button class="x" data-act="delP" data-k="${d}" aria-label="Delete">×</button></li>`))}`:""}</div>`;
 }
 document.addEventListener("change",ev=>{const el=ev.target;
   if(el.id==="ph-file"&&el.files[0]){addPhoto(el.files[0]);el.value=""}
   else if(el.dataset&&el.dataset.cmp){S.cmp=Object.assign({},S.cmp,{[el.dataset.cmp]:el.value});loadPhotosFor(el.value);render()}});
 document.addEventListener("input",ev=>{const el=ev.target;if(el.dataset&&el.dataset.in==="active"){S.day.active=Math.max(0,parseInt(el.value)||0);touchDay()}});
+/* ---------- health tab (rebuilt) ---------- */
+function checkupsCard(){
+  const H=S.logs.health||{},C=H.checkups||{},t=todayStr();
+  return `<div class="card" style="grid-column:1/-1"><h2>Checkups <span class="tiny muted">the once-a-year maintenance</span></h2><div class="ck-list">${CHECKUPS.map(([k,n,mo,note])=>{const c=C[k]||{},due=c.last?addMonths(c.last,mo):null,over=!due||due<=t,booked=c.booked&&c.booked>=t;
+    const st=booked?["Booked "+short(c.booked),"var(--good)","var(--body-bg)"]:!c.last?["Book it","var(--warn)","var(--home-bg)"]:over?["Due now","var(--warn)","var(--home-bg)"]:["Next due "+short(due),"var(--ink-2)","var(--soft)"];
+    return `<div class="ck-row"><div class="ck-top"><div><b>${n}</b><div class="tiny muted">Every ${mo===12?"year":mo+" months"}${note?" · "+note:""}</div></div><span class="ck-st" style="color:${st[1]};background:${st[2]}">${st[0]}</span></div>${(c.hist||[]).length>1?`<div class="tiny muted" style="margin-top:4px">Past visits: ${c.hist.slice().reverse().map(short).join(", ")}</div>`:""}
+    <div class="ck-dates"><label class="tiny"><span>Last visit</span><input type="date" data-in="hc" data-k="${k}|last" value="${c.last||""}" aria-label="${n}: last visit"></label><label class="tiny"><span>Booked for</span><input type="date" data-in="hc" data-k="${k}|booked" value="${c.booked||""}" aria-label="${n}: booked for"></label></div></div>`}).join("")}</div>
+  <p class="tiny muted" style="margin:10px 0 0">Fill in your last visit if you know it, and the booked date once you call. December is a good month to book everything.</p></div>`;
+}
+function viewHealthNew(){checkMiles();return `<div class="grid two"><div style="grid-column:1/-1">${milestoneCard()}</div>${shotCard()}${quitCard()}${cycleCard()}${booksCard()}${checkupsCard()}</div>`}
+function mindCard(){
+  const ws=weekStart(todayStr());let n=0;for(let i=0;i<7;i++){const x=dayDoc(addDays(ws,i));if(x&&Object.keys(x.checks||{}).some(k=>k.startsWith("routine-pm:")&&k.includes("breathing")))n++}
+  return `<div class="card"><h2>Mind and skin</h2><ul class="tiny" style="margin:0;padding-left:18px;display:grid;gap:6px">
+    <li>Morning sun at Vinoy, movement, the journal and an early bedtime are some of the best-supported habits for mood. You already have all four.</li>
+    <li>Keep one thing each day that's purpose, not chores: the job search, the business, or a skill. That's what your top 3 for tomorrow is for.</li>
+    <li>If you feel low for more than a couple of weeks, talking to a therapist is a strong move.</li>
+    <li>Sunscreen every morning, plenty of protein and water, and sleep do more for your skin than any product.</li></ul>
+  <p class="tiny" style="margin:10px 0 0"><b>Slow breathing:</b> done ${n} of 7 nights this week. It's part of your night skincare step.</p></div>`;
+}
+
+/* ---------- home: weekly zone cleaning + one-time organizing projects ---------- */
+function logClean(zone,tasks,date){
+  S.home.cleanLog=cleanLog().filter(x=>!(x.zone===zone&&x.date===date));
+  if(tasks.length)S.home.cleanLog.push({zone,date,tasks});save(pathOf.home);
+}
+function syncZoneFromDay(){const b=blocksFor(S.date).find(x=>x.id==="zone");if(!b)return;const z=b.t.replace("Zone clean: ",""),C=S.day.checks||{},L=(ZONE_CLEAN.find(x=>x[0]===z)||[0,[]])[1];logClean(z,L.filter(t=>C["zone:"+slug("-"+t)]),S.date)}
+function taskLast(z,t){const L=cleanLog().filter(x=>x.zone===z&&x.tasks.includes(t)).map(x=>x.date).sort();return L[L.length-1]||null}
+function zoneCleanCard(){
+  const td=todayStr();
+  return `<div class="card" style="grid-column:1/-1"><h2>Cleaning tracker <span class="tiny muted">Today suggests the zone that's waited longest</span></h2><div class="grid two three">${ZONE_CLEAN.map(([z,L])=>{const last=zoneLast(z),ago=last?daysBetween(last,td):null,H=cleanLog().filter(x=>x.zone===z).map(x=>x.date).sort().reverse();
+    return `<div class="proj"><div class="row" style="justify-content:space-between"><b>${esc(z)}</b><span class="tiny" style="font-weight:700;color:${ago==null||ago>7?"var(--warn)":"var(--good)"}">${ago==null?"Not yet":ago===0?"Today":ago+" day"+(ago>1?"s":"")+" ago"}</span></div>
+    <ul class="subs">${L.map(t=>{const tl=taskLast(z,t),on=tl===td;return `<li class="${on?"on":""}">${chk(on,"x-cleantask",z+"|"+t,t+" done today")}<span class="grow">${esc(t)}</span><span class="tiny muted">${tl?short(tl):"–"}</span></li>`}).join("")}</ul>
+    ${H.length?`<p class="tiny muted" style="margin:6px 0 0">Cleaned: ${H.slice(0,6).map(short).join(", ")}${H.length>6?` +${H.length-6} more`:""}</p>`:""}</div>`}).join("")}</div>
+  <p class="tiny muted" style="margin:8px 0 0">Tap a task here or check it off on Today. Each one remembers the date you did it.</p></div>`;
+}
+
+/* ---------- tracking helpers + history cards ---------- */
+function logSession(b,how,lift){const g=b.gym||GYM_WEEK[dowIdx(S.date)];S.logs.sessions=(S.logs.sessions||[]).filter(x=>x.date!==S.date).concat({id:uid(),date:S.date,t:g.t,how,lift:lift||"",note:S.day.workout||""});save(pathOf.logs)}
+function logDeep(){(DEEP_ZONES[S.date]||[]).forEach(z=>{const Z=ZONE_CLEAN.find(x=>x[0]===z);if(Z)logClean(z,Z[1].slice(),S.date)})}
+function logProj(v,no){S.logs.projLog=(S.logs.projLog||[]).filter(x=>x.date!==S.date);if(!no)S.logs.projLog.push({id:uid(),date:S.date,how:v});save(pathOf.logs)}
+const histList=(rows,empty)=>rows.length?`<div class="hist"><ul class="list tiny">${rows.join("")}</ul></div>`:(empty?`<p class="tiny muted" style="margin:8px 0 0">${empty}</p>`:"");
+function stretchLog(){const L=(S.logs.stretchDays||[]).slice().reverse(),ws=weekStart(todayStr()),wk=L.filter(d=>d>=ws).length;
+  return `<div class="tiny" style="font-weight:700;margin-top:12px">Stretch log · ${wk} this week · ${L.length} total</div>${histList(L.map(d=>`<li><span class="grow">${nice(d)}</span><span class="tag" style="color:var(--good)">Stretched</span></li>`),"Log your stretch on Today and it shows up here.")}`}
+function sessionsCard(){const L=(S.logs.sessions||[]).slice().sort((a,b)=>a.date<b.date?1:-1);
+  return `<div class="card"><h2>Workout sessions <span class="tiny muted">${L.length} total</span></h2>${histList(L.map(x=>`<li style="flex-wrap:wrap"><span class="grow"><b>${esc(x.t)}</b> <span class="muted">${short(x.date)}</span></span><span class="tag">${esc(x.how)}</span>${x.lift?`<span class="tiny" style="width:100%">${esc(x.lift)}</span>`:""}</li>`),"Every workout you log on Today shows up here.")}</div>`}
+function dailyLogCard(){
+  const rows=[];for(let i=0;i<30;i++){const d=addDays(todayStr(),-i),x=dayDoc(d);if(!x)continue;const f=dayFood(x),w=(S.logs.weights||[]).find(y=>y.date===d);if(!f.cal&&!x.active&&!x.steps&&!x.water&&!w)continue;rows.push({d,f,x,w})}
+  return `<div class="card" style="grid-column:1/-1"><h2>Daily log <span class="tiny muted">last 30 days</span></h2>${rows.length?`<div style="overflow-x:auto"><table class="lt ms-t"><tr><th>Day</th><th>Weight</th><th>Ate</th><th>Protein</th><th>Active</th><th>Steps</th><th>Water</th></tr>${rows.map(r=>`<tr><td>${short(r.d)}</td><td>${r.w?r.w.lbs:"–"}</td><td>${r.f.cal?r.f.cal.toLocaleString():"–"}</td><td>${r.f.p?Math.round(r.f.p)+" g":"–"}</td><td>${r.x.active?(+r.x.active).toLocaleString():"–"}</td><td>${r.x.steps?(+r.x.steps).toLocaleString():"–"}</td><td>${r.x.water?r.x.water+" oz":"–"}</td></tr>`).join("")}</table></div>`:`<p class="tiny muted" style="margin:0">Each day you log food, steps, water or a weigh-in shows up here.</p>`}</div>`}
+function foodLogCard(){
+  const rows=[];for(let i=0;i<14;i++){const d=addDays(todayStr(),-i),x=dayDoc(d);if(!x||!(x.extra||[]).length)continue;rows.push(`<li style="flex-direction:column;align-items:stretch"><b>${nice(d)} · ${dayFood(x).cal.toLocaleString()} cal · ${Math.round(dayFood(x).p)} g protein</b>${x.extra.map(e=>`<span class="tiny">${esc(e.t)} · ${e.cal} cal · ${e.p}P ${e.c||0}C ${e.f||0}F</span>`).join("")}</li>`)}
+  return `<div class="card"><h2>Food log <span class="tiny muted">last 14 days</span></h2>${histList(rows,"Everything you eat shows up here, day by day.")}</div>`}
+function cravingLog(){const L=(S.logs.cravings||[]).slice().sort((a,b)=>a.date<b.date?1:-1);return L.length?`<div class="tiny" style="font-weight:700;margin-top:10px">Craving log</div>${histList(L.map(c=>`<li><span class="grow">${short(c.date)}${c.at?" · "+esc(c.at):""}</span><span>${esc(c.how)}</span></li>`))}`:""}
+function journalCard2(){
+  const r=monthRange(S.mcur),days=[];for(let d=r.weeks[0];d<=addDays(r.weeks[r.weeks.length-1],6);d=addDays(d,1)){const x=dayDoc(d);if(x&&(x.note||x.win||x.mood))days.push([d,x])}
+  const W=Object.entries(S.logs.weekly||{}).filter(([w])=>w>=r.weeks[0]&&w<=addDays(r.weeks[r.weeks.length-1],6)).sort((a,b)=>a[0]<b[0]?1:-1);
+  return `<div class="card"><h2>Journal <span class="tiny muted">this month</span></h2>${histList(days.reverse().map(([d,x])=>`<li style="flex-direction:column;align-items:stretch"><b>${nice(d)}${x.mood?" · "+MOODS[x.mood-1]:""}</b>${x.win?`<span class="tiny">Win: ${esc(x.win)}</span>`:""}${x.note?`<span class="tiny">${esc(x.note)}</span>`:""}</li>`),"Your journal entries for this month show up here.")}
+  ${W.length?`<div class="tiny" style="font-weight:700;margin-top:12px">Sunday check-ins</div>${histList(W.map(([w,v])=>`<li style="flex-direction:column;align-items:stretch"><b>Week of ${short(w)}${v.spend?" · groceries $"+esc(v.spend):""}</b>${v.wins?`<span class="tiny">Wins: ${esc(v.wins)}</span>`:""}${v.change?`<span class="tiny">Change: ${esc(v.change)}</span>`:""}${v.focus?`<span class="tiny">Focus: ${esc(v.focus)}</span>`:""}</li>`))}`:""}</div>`}
+document.addEventListener("change",ev=>{const el=ev.target;if(el.dataset&&el.dataset.in==="hc"&&el.value){const [k,fld]=el.dataset.k.split("|");if(fld!=="last")return;const C=S.logs.health.checkups[k];C.hist=[...new Set((C.hist||[]).concat(el.value))].sort();save(pathOf.logs);render()}});
+function projLogHTML(){const L=(S.logs.projLog||[]).slice().sort((a,b)=>a.date<b.date?1:-1);return `<div class="tiny" style="font-weight:700;margin-top:12px">House project log</div>${histList(L.map(x=>`<li><span class="grow">${nice(x.date)}</span><span>${esc(x.how)}</span></li>`),"Your daily house projects from Today show up here.")}`}
+function errandsDoneHTML(){const L=(S.settings.errandsDone||[]).slice().sort((a,b)=>a.date<b.date?1:-1);return L.length?`<div class="tiny" style="font-weight:700;margin-top:12px">Finished errands</div>${histList(L.map(e=>`<li><span class="grow">${esc(e.text)}</span><span class="muted">${short(e.date)}</span></li>`))}`:""}
+/* ---------- gym: compound recomp program, editable, plus "where you're lacking" ---------- */
+// [exercise, sets x reps, weight jump, 1 = extra (skip on short days)]
+const RECOMP={
+  "Full body A":[["Goblet squat or leg press","3 x 8 to 10",5],["Dumbbell Romanian deadlift","3 x 8 to 10",5],["Dumbbell bench press","3 x 8 to 10",5],["Lat pulldown","3 x 8 to 12",5],["Seated cable row","3 x 10 to 12",5,1],["Plank","3 x 30 sec",0,1]],
+  "Upper body":[["Incline dumbbell press","3 x 8 to 10",5],["Chest-supported row","3 x 8 to 12",5],["Seated dumbbell shoulder press","3 x 8 to 10",5],["Neutral-grip lat pulldown","3 x 10 to 12",5],["Lateral raise","2 x 12 to 15",2.5,1],["Biceps curl","2 x 10 to 12",2.5,1],["Triceps rope pushdown","2 x 10 to 12",5,1]],
+  "Full body B":[["Trap bar or dumbbell deadlift","3 x 6 to 8",10],["Leg press","3 x 10 to 12",10],["Assisted pull-up","3 x 6 to 10",5],["Machine chest press","3 x 8 to 12",5],["Split squat, holding support","2 x 8 each leg",0,1],["Dead bug","3 x 10 each side",0,1],["Seated calf raise","2 x 15",5,1]],
+  "Lower body + glutes":[["Barbell hip thrust","4 x 8 to 12",10],["Bulgarian split squat or reverse lunge","3 x 8 each leg",5],["Romanian deadlift","3 x 8 to 10",5],["Seated leg curl","3 x 10 to 12",5],["Hip abduction machine","2 x 15",5,1],["Standing calf raise","2 x 15",5,1]],
+  "Upper + core":[["Machine chest press","3 x 8 to 10",5],["Single-arm dumbbell row","3 x 10 each arm",5],["Landmine or Arnold press","3 x 8 to 10",5],["Face pulls","3 x 12 to 15",5],["Pallof press","3 x 10 each side",5,1],["Farmer carry","3 x 40 steps",5,1]]};
+const LIFT_ORIG=JSON.parse(JSON.stringify(RECOMP));
+function applyGymPlan(){const G=(S.logs&&S.logs.gymPlan)||{};Object.keys(LIFT_ORIG).forEach(k=>{LIFTS[k]=JSON.parse(JSON.stringify(G[k]||LIFT_ORIG[k]))})}
+function gymPlanSet(name,list){S.logs.gymPlan=Object.assign({},S.logs.gymPlan,{[name]:list});save(pathOf.logs);applyGymPlan()}
+const MUSCLES=[["Quads",/squat|leg press|lunge|step-up/i,10],["Glutes",/hip thrust|glute|squat|lunge|deadlift|abduction|step-up|leg press/i,10],["Hamstrings",/romanian|deadlift|leg curl|good morning/i,8],["Back",/row|pulldown|pull-up|pullup|face pull/i,10],["Chest",/bench|chest press|push-up|pushup|incline.*press|fly/i,8],["Shoulders",/shoulder press|arnold|landmine|lateral raise|overhead|face pull/i,8],["Biceps",/biceps|^(?!.*leg).*curl|row|pulldown|pull-up/i,6],["Triceps",/triceps|pushdown|dip|bench|press|push-up/i,6],["Core",/plank|dead bug|pallof|carry|crunch|bird dog|leg raise/i,6],["Calves",/calf/i,4]];
+function setsOf(s){const m=String(s).match(/^(\d+)/);return m?+m[1]:3}
+function muscleSets(){const o={};MUSCLES.forEach(([m])=>o[m]=0);GYM_WEEK.forEach(g=>{if(g.kind!=="lift")return;(LIFTS[g.t]||[]).forEach(x=>{MUSCLES.forEach(([m,re])=>{if(re.test(x[0]))o[m]+=setsOf(x[1])*(m==="Biceps"&&!/biceps|curl/i.test(x[0])?0.5:m==="Triceps"&&!/triceps|pushdown|dip/i.test(x[0])?0.5:m==="Glutes"&&/leg press|squat|deadlift/i.test(x[0])&&!/hip thrust/i.test(x[0])?0.5:1)})})});return o}
+function lackingCard(){
+  const out=[],t=todayStr(),ws=weekStart(t),Ms=muscleSets();
+  MUSCLES.forEach(([m,,min])=>{const v=Ms[m];if(v<min)out.push(["warn",`${m}: about ${Math.round(v)} hard sets a week`,`Aim for at least ${min}. Add a move that hits ${m.toLowerCase()} or an extra set to one you already do.`])});
+  const ses=(S.logs.sessions||[]).filter(x=>x.date>=ws&&x.date<=t).length,planned=GYM_WEEK.slice(0,Math.min(dowIdx(t)+1,7)).filter(g=>g.kind==="lift").length;
+  if(planned&&ses<planned)out.push(["warn",`Workouts this week: ${ses} of ${planned} so far`,"Even the 30-minute version (first 4 moves) keeps your muscle while you lose fat."]);
+  const by={};(S.logs.lifts||[]).slice().sort((a,b)=>a.date<b.date?-1:1).forEach(l=>{(by[l.ex]=by[l.ex]||[]).push(l)});
+  Object.entries(by).forEach(([ex,L])=>{if(L.length<3)return;const a=L[L.length-3],z=L[L.length-1];if((+z.w||0)<=(+a.w||0)&&(+z.reps||0)<=(+a.reps||0))out.push(["warn",`${ex}: stuck for 3 sessions`,"Try one more rep each set, or drop the weight 10% and build back up with better form."])});
+  const cur=new Set(Object.values(LIFTS).flat().map(x=>x[0]));
+  [...cur].forEach(ex=>{const L=by[ex];if(L&&L.length&&daysBetween(L[L.length-1].date,t)>14)out.push(["info",`${ex}: not logged in 2+ weeks`,"Log your best set so the app can tell you when to add weight."])});
+  let pd=0,pn=0,sd=0;for(let i=1;i<=7;i++){const x=dayDoc(addDays(t,-i));if(!x)continue;const f=dayFood(x);if(f.cal){pn++;pd+=f.p}}
+  const st=(S.logs.stretchDays||[]).filter(d=>d>=ws).length;
+  if(pn>=3&&pd/pn<TARGET.p*0.85)out.push(["warn",`Protein: averaging ${Math.round(pd/pn)} g, goal ${TARGET.p} g`,"Protein is what keeps the weight you lose coming from fat, not muscle. Add a shake or an extra portion of meat."]);
+  if(dowIdx(t)>=3&&st<2)out.push(["info",`Stretching: ${st} time${st===1?"":"s"} this week`,"Your 30-minute park stretch helps recovery and keeps your hips and back happy."]);
+  const ok=out.filter(x=>x[0]==="warn").length===0;
+  return `<div class="card" style="grid-column:1/-1"><h2>Where you're lacking <span class="tiny muted">updates as you log</span></h2>${out.length?`<ul class="lack">${out.map(([k,h,s])=>`<li class="${k}"><b>${esc(h)}</b><span class="tiny">${esc(s)}</span></li>`).join("")}</ul>`:""}${ok?`<p style="margin:${out.length?"10px":"0"} 0 0;font-weight:600;color:var(--good)">Your plan covers every major muscle group. Keep logging and this will flag anything that slips.</p>`:""}
+  <details style="margin-top:10px"><summary class="tiny" style="font-weight:700;cursor:pointer">Weekly sets by muscle in your plan</summary><div class="ms-grid" style="margin-top:8px">${MUSCLES.map(([m,,min])=>`<div class="tiny"><b>${m}</b><div class="mbar"><i style="width:${Math.min(100,Ms[m]/(min*1.6)*100)}%;background:${Ms[m]>=min?"var(--accent)":"var(--warn)"}"></i></div><span class="muted">${Math.round(Ms[m])} sets · goal ${min}+</span></div>`).join("")}</div></details></div>`;
+}
+function gymEditCard(){
+  const names=Object.keys(LIFT_ORIG),cur=S.gymEd&&names.includes(S.gymEd)?S.gymEd:names[0],L=LIFTS[cur]||[],changed=!!((S.logs.gymPlan||{})[cur]);
+  return `<div class="card" style="grid-column:1/-1"><h2>Edit your workouts <span class="tiny muted">change anything with your trainer</span></h2>
+  <div class="row">${names.map(n=>`<button class="chip ${n===cur?"on":""}" data-act="x-ged" data-k="${esc(n)}" aria-pressed="${n===cur}">${esc(n)}</button>`).join("")}</div>
+  <ul class="list" style="margin-top:10px">${L.map((x,i)=>`<li><span class="grow"><b>${esc(x[0])}</b> <span class="tiny muted">${esc(x[1])}${x[3]?" · extra":""}</span></span><button class="x" data-act="x-gup" data-k="${i}" aria-label="Move ${esc(x[0])} up" ${i===0?"disabled":""}>↑</button><button class="x" data-act="x-gdown" data-k="${i}" aria-label="Move ${esc(x[0])} down" ${i===L.length-1?"disabled":""}>↓</button><button class="x" data-act="x-gdel" data-k="${i}" aria-label="Remove ${esc(x[0])}">×</button></li>`).join("")}</ul>
+  <div class="row" style="margin-top:8px"><input type="text" id="ge-n" placeholder="Cable glute kickback" style="flex:2 1 160px" aria-label="Exercise name"><input type="text" id="ge-s" placeholder="3 x 10 to 12" style="flex:1 1 100px" aria-label="Sets and reps"><label class="tiny row" style="gap:4px"><input type="checkbox" id="ge-x"> extra</label><button class="btn sm primary" data-act="x-gadd">Add</button></div>
+  <p class="tiny muted" style="margin:6px 0 0">"Extra" moves are the ones to skip on 30-minute days.${changed?` <button class="linkbtn" data-act="x-greset" data-k="${esc(cur)}">Reset ${esc(cur)} to my original plan</button>`:""}</p></div>`;
+}
+function recompNoteCard(){return `<div class="card" style="grid-column:1/-1"><h2>How this plan works</h2><ul class="tiny" style="margin:0;padding-left:18px;display:grid;gap:5px">
+  <li><b>Compound lifts first.</b> Squats, deadlifts, presses, rows and pulldowns work the most muscle per set, which is what drives recomposition: losing fat while keeping and building muscle.</li>
+  <li><b>Every muscle 2x a week.</b> Five days, each major group trained twice, 10+ hard sets a week for legs, glutes and back.</li>
+  <li><b>Progressive overload.</b> When you hit the top of the rep range on every set, add weight next time. The app tells you when.</li>
+  <li><b>Stop 1 to 2 reps before failure.</b> Hard enough that the last reps are slow, never sloppy.</li>
+  <li><b>Joint-friendly picks.</b> Box squats, supported split squats and machines keep knees and back safe while you get stronger. Swap anything your trainer prefers.</li>
+  <li><b>On tirzepatide, lifting plus 180 g of protein</b> is what protects your muscle while the scale drops.</li></ul></div>`}
 /* ---------- gym ---------- */
 function lastLift(ex,before){return (S.logs.lifts||[]).filter(x=>x.ex===ex&&(!before||x.date<before)).sort((a,b)=>a.date<b.date?1:-1)[0]}
 function liftCard(name,isToday){
@@ -1260,13 +1399,15 @@ function viewHealth(){
 function viewGym(){
   const w=dowIdx(S.date),g=GYM_WEEK[w],ws=weekStart(S.date),H=(S.logs.lifts||[]).slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,40);
   return `<div class="grid">
+  <div>
+    <div class="card"><h2>Daily stretch <span class="tiny muted">30 minutes</span></h2><ul class="subs">${STRETCH.map(x=>`<li><span>${esc(x[0])} · ${x[1]} min</span></li>`).join("")}</ul>${stretchLog()}</div>
+  </div>
   <div class="card"><h2>Your week <span class="tiny muted">logging for ${nice(S.date)}</span></h2><div class="two" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:10px">${GYM_WEEK.map((x,i)=>{const d=addDays(ws,i),C=(dayDoc(d)||{}).checks||{};return `<button class="whead ${i===w?"today":""}" data-act="gymday" data-k="${d}"><b>${DOW[i]}</b><span class="tiny">${esc(x.t)}${x.mins?" · "+x.mins+" min":""}</span><span class="tiny">${C.gym?"Done":x.kind==="rest"?"Walks + stretch":""}${C.stretch?" · stretched":""}</span></button>`}).join("")}</div>
   <p class="tiny muted" style="margin:10px 0 0">Strength 5 days, 30 to 60 minutes: full body Monday and Wednesday, upper Tuesday, lower and glutes Thursday, upper and core Friday. Saturday and Sunday are rest days. Walks and the 30 minute stretch are every day.</p></div>
-  ${g.kind==="rest"?`<div class="card"><h2>Rest day</h2><p style="margin:0">No gym today. Your two walks and the stretch still count.</p></div>`:""}
+  ${lackingCard()}
+  ${g.kind==="rest"?`<div class="card"><h2>Rest day</h2><p style="margin:0">No gym today. Your walk and the stretch still count.</p></div>`:""}
   ${g.kind==="lift"?liftCard(g.t,true):""}<div class="two">${Object.keys(LIFTS).filter(n=>n!==g.t).map(n=>liftCard(n,false)).join("")}</div>
-  <div class="two">
-    <div class="card"><h2>Daily stretch <span class="tiny muted">30 minutes</span></h2><ul class="subs">${STRETCH.map(x=>`<li><span>${esc(x[0])} · ${x[1]} min</span></li>`).join("")}</ul></div>
-  </div>
+  ${gymEditCard()}${recompNoteCard()}${sessionsCard()}
   <div class="card"><h2>Lift history</h2>${H.length?`<ul class="list">${H.map(l=>`<li><span class="grow"><b>${esc(l.ex)}</b> ${l.w?l.w+" lb x ":""}${l.reps} <span class="tiny muted">${short(l.date)}</span></span><button class="x" data-act="delLog" data-k="lifts|${l.id}" aria-label="Delete">×</button></li>`).join("")}</ul>`:`<div class="empty">Nothing logged yet. Your first Monday sets the starting weights.</div>`}</div>
   </div>`;
 }
@@ -1461,8 +1602,8 @@ function viewHome(){
   </div>
   <div class="card" style="grid-column:1/-1"><h2>Errands</h2><div class="row"><input type="text" id="e-text" placeholder="Return Amazon package" style="flex:1" aria-label="Errand"><select id="e-day" aria-label="Day">${["Tue","Thu","Sat","Sun","Mon","Wed","Fri","Any"].map(d=>`<option>${d}</option>`).join("")}</select><button class="btn sm primary" data-act="addErrand">Add</button></div>
   ${E.length?`<ul class="list" style="margin-top:8px">${E.map(e=>`<li class="${e.done?"on":""}">${chk(e.done,"errand",e.id,e.text)}<span class="grow">${esc(e.text)}</span><span class="tag">${esc(e.day)}</span><button class="x" data-act="delErrand" data-k="${e.id}" aria-label="Delete">×</button></li>`).join("")}</ul>`:`<div class="empty" style="margin-top:8px">Errand days: Tue and Thu afternoons, Saturday big run, Sunday groceries.</div>`}
-  ${E.some(e=>e.done)?`<button class="btn sm ghost" data-act="clearErrands">Clear finished</button>`:""}</div>
-  <div class="card" style="grid-column:1/-1"><h2>Zones <span class="tiny muted">deep organize, one task each zone day</span></h2><div class="grid two three">${ZONES.map((Z,zi)=>{const n=Z.deep.filter((_,i)=>zoneDone(Z.z,i)).length;return `<div class="proj"><div class="row" style="justify-content:space-between"><b>${DOW[zi]} · ${esc(Z.z)}</b><span class="tiny">${n}/${Z.deep.length}</span></div><div class="pbar"><i style="width:${n/Z.deep.length*100}%"></i></div><ul class="subs">${Z.deep.map((t,i)=>`<li class="${zoneDone(Z.z,i)?"on":""}">${chk(zoneDone(Z.z,i),"deep",Z.z+"|"+i,t)}<span>${esc(t)}</span></li>`).join("")}</ul></div>`}).join("")}</div></div>
+  ${E.some(e=>e.done)?`<button class="btn sm ghost" data-act="clearErrands">Move finished to history</button>`:""}${errandsDoneHTML()}</div>
+  ${zoneCleanCard()}<div class="card" style="grid-column:1/-1"><h2>Organizing projects <span class="tiny muted">one-time, check off for good</span></h2><div class="grid two three">${ZONES.map((Z,zi)=>{const n=Z.deep.filter((_,i)=>zoneDone(Z.z,i)).length;return `<div class="proj"><div class="row" style="justify-content:space-between"><b>${esc(Z.z)}</b><span class="tiny">${n}/${Z.deep.length}</span></div><div class="pbar"><i style="width:${n/Z.deep.length*100}%"></i></div><ul class="subs">${Z.deep.map((t,i)=>`<li class="${zoneDone(Z.z,i)?"on":""}">${chk(zoneDone(Z.z,i),"deep",Z.z+"|"+i,t)}<span class="grow">${esc(t)}</span>${zoneDone(Z.z,i)&&typeof S.home.zoneDone[Z.z][i]==="string"?`<span class="tiny muted">${short(S.home.zoneDone[Z.z][i])}</span>`:""}</li>`).join("")}</ul></div>`}).join("")}</div>${projLogHTML()}</div>
   </div>`;
 }
 function viewTrip(){
@@ -1510,7 +1651,7 @@ function procCard(){
   <div class="row"><select id="pn-block" aria-label="Which block"><option>Whole day</option>${names.map(n=>`<option>${esc(n)}</option>`).join("")}</select><input type="text" id="pn-text" style="flex:1 1 240px" placeholder="I shower after the gym, not in the morning" aria-label="What changed"><button class="btn primary" data-act="addPN">Add</button></div>
   ${N.length?`<ul class="list" style="margin-top:10px">${N.map(n=>`<li><span class="grow"><b>${esc(n.block)}</b> ${esc(n.text)} <span class="tiny muted">${esc(short(n.date))}</span></span><button class="x" data-act="delPN" data-k="${n.id}" aria-label="Delete">×</button></li>`).join("")}</ul><div class="row" style="margin-top:10px"><button class="btn sm" data-act="copyPN">Copy the list for Claude</button><span class="tiny" id="copied2" role="status"></span></div>${S.open.pn?`<textarea readonly style="margin-top:8px;min-height:90px" aria-label="Process changes to copy">${esc(procText())}</textarea>`:""}`:`<div class="empty" style="margin-top:10px">No changes written down yet.</div>`}</div>`;
 }
-function render(){
+function render(){applyGymPlan();
   renderTabs();
   const v=S.view;
   $("#view").innerHTML=v==="month"?viewMonth():v==="year"?viewYear():v==="body"?viewBody():v==="gym"?viewGym():v==="health"?viewHealth():v==="home"?viewHome():v==="trip"?viewTrip():v==="timing"?viewTiming():viewToday();
@@ -1538,7 +1679,7 @@ document.addEventListener("click",ev=>{
     case "expand":{const b=blocksFor(S.date).find(x=>x.id===k);const cur=S.open[k]??(k===nowBlock(blocksFor(S.date)));S.open[k]=!cur;break}
     case "pick":{const [s,o]=k.split("|");S.day.meals=Object.assign(picks(),{[s]:o});touchDay();break}
     case "water":{const n=+k;S.day.water=(S.day.water===n)?n-WATER_STEP:n;touchDay();break}
-    case "deep":{const [z,i]=k.split("|");S.home.zoneDone=S.home.zoneDone||{};S.home.zoneDone[z]=S.home.zoneDone[z]||{};const on=!S.home.zoneDone[z][i];if(on)S.home.zoneDone[z][i]=true;else delete S.home.zoneDone[z][i];save(pathOf.home);if(on)confetti(cx0,cy0);break}
+    case "deep":{const [z,i]=k.split("|");S.home.zoneDone=S.home.zoneDone||{};S.home.zoneDone[z]=S.home.zoneDone[z]||{};const on=!S.home.zoneDone[z][i];if(on)S.home.zoneDone[z][i]=todayStr();else delete S.home.zoneDone[z][i];save(pathOf.home);if(on)confetti(cx0,cy0);break}
     case "errand":{const e=errands().find(x=>x.id===k);if(e){e.done=!e.done;e.doneOn=e.done?S.date:null;save(pathOf.settings);if(e.done)confetti(cx0,cy0)}break}
     case "item":{const it=(S.home.items||[]).find(x=>x.id===k);if(it){it.done=!it.done;it.doneOn=it.done?S.date:null;save(pathOf.home);if(it.done)confetti(cx0,cy0)}break}
     case "start":{S.day.actual=S.day.actual||{};S.day.actual[k]=Object.assign({},S.day.actual[k],{s:nowHM()});touchDay();break}
@@ -1592,7 +1733,7 @@ document.addEventListener("click",ev=>{
     case "hfilter":homeFilter=k;break;
     case "addErrand":{const t=$("#e-text").value.trim();if(!t){$("#e-text").focus();return}S.settings.errands=errands().concat({id:uid(),text:t,day:$("#e-day").value,done:false});save(pathOf.settings);render();$("#e-text").focus();return}
     case "delErrand":{S.settings.errands=errands().filter(e=>e.id!==k);save(pathOf.settings);break}
-    case "clearErrands":{S.settings.errands=errands().filter(e=>!e.done);save(pathOf.settings);break}
+    case "clearErrands":{S.settings.errandsDone=(S.settings.errandsDone||[]).concat(errands().filter(e=>e.done).map(e=>({text:e.text,date:e.doneOn||todayStr()})));S.settings.errands=errands().filter(e=>!e.done);save(pathOf.settings);break}
     case "tcheck":{S.trip.checks=S.trip.checks||{};const on=!S.trip.checks[k];if(on)S.trip.checks[k]=true;else delete S.trip.checks[k];save(pathOf.trip);if(on)confetti(cx0,cy0);break}
     case "pack":{const pk=clone(S.trip.packing||PACKING.map(t=>({id:slug(t),t,done:false})));const p=pk.find(x=>x.id===k);p.done=!p.done;S.trip.packing=pk;save(pathOf.trip);break}
     case "addPack":{const t=$("#pk-in").value.trim();if(!t)return;S.trip.packing=clone(S.trip.packing||PACKING.map(x=>({id:slug(x),t:x,done:false}))).concat({id:uid(),t,done:false});save(pathOf.trip);break}
@@ -1621,11 +1762,11 @@ document.addEventListener("input",ev=>{
 });
 document.addEventListener("keydown",ev=>{if(ev.key!=="Enter")return;const id=ev.target.id;const map={"pn-text":"addPN","h-text":"addItem","e-text":"addErrand","supp-in":"addSupp","pk-in":"addPack","w-in":"addWeight"};if(map[id]){ev.preventDefault();document.querySelector(`[data-act="${map[id]}"]`).click()}});
 setInterval(()=>{if(S.view==="today"&&S.date===todayStr())requestRender()},60000);
-{const _vh=viewHealth;viewHealth=function(){checkMiles();return `<div class="grid two" style="margin-bottom:14px">${shotCard()}${quitCard()}${cycleCard()}${booksCard()}</div>`+_vh.apply(this,arguments)+`<div style="margin-top:14px">${milestoneCard()}</div>`};
+{viewHealth=viewHealthNew;
  const _vho=viewHome;viewHome=function(){return _vho.apply(this,arguments)+`<div style="margin-top:14px">${maintCard()}</div>`};
- const _vm=viewMonth;viewMonth=function(){return _vm.apply(this,arguments)+`<div style="margin-top:14px">${maintCard("Coming up: cats, refills, hair")}</div>`};
- viewBody=function(){return `<div class="grid two">${planCard()}${sixCard()}${macroCard2()}${burnCard()}${stepsWater()}${weightCard()}<div style="grid-column:1/-1">${historyCard()}</div>${measCard2()}${photosCard()}</div>`};
- const _lv=loadView;loadView=function(){_lv.apply(this,arguments);if(S.view==="body")loadDays(addDays(todayStr(),-8),todayStr())};}
+ const _vm=viewMonth;viewMonth=function(){return _vm.apply(this,arguments)+`<div style="margin-top:14px">${maintCard("Coming up: cats, refills, hair")}</div><div style="margin-top:14px">${journalCard2()}</div>`};
+ viewBody=function(){return `<div class="grid two">${planCard()}${sixCard()}${macroCard2()}${burnCard()}${stepsWater()}${weightCard()}${measCard2()}${mindCard()}${photosCard()}${foodLogCard()}${dailyLogCard()}</div>`};
+ const _lv=loadView;loadView=function(){_lv.apply(this,arguments);if(S.view==="body")loadDays(addDays(todayStr(),-30),todayStr());if(S.view==="home")loadDays(weekStart(todayStr()),addDays(weekStart(todayStr()),6));if(S.view==="gym")loadDays(addDays(todayStr(),-8),todayStr())};}
 init();
 </script>
 </body>
